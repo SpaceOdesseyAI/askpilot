@@ -1,6 +1,7 @@
 <script>
 import { restoreAuto } from './common/iap.js'
-export default { onLaunch() {}, onShow() { restoreAuto() } }
+import { initReminderTapHandler } from './common/reminders.js'
+export default { onLaunch() { initReminderTapHandler() }, onShow() { restoreAuto() } }
 </script>
 <style>
 page { background:#F6F7FA; color:#0B1324; font-family:-apple-system,'SF Pro Text',Helvetica,Arial,sans-serif; }

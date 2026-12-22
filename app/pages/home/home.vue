@@ -30,6 +30,7 @@
 <script>
 import { searchAirports } from '../../common/airports.js'
 import { fetchBriefing, tripKeyOf } from '../../common/api.js'
+import { rescheduleAllReminders } from '../../common/reminders.js'
 import { saveTrip, markFreeConclusionUsed, freeConclusionUsed, isTripUnlocked, consumeSingleCredit } from '../../common/store.js'
 export default {
   data() { const d = new Date(Date.now() + 86400000)
@@ -62,6 +63,7 @@ export default {
         saveTrip({ key, origin:this.from.iata, dest:this.to.iata, date:this.date, time:this.time,
           departure:dep.toISOString(), briefing, savedAt:Date.now() })
         if (!isTripUnlocked(key)) consumeSingleCredit(key)
+        rescheduleAllReminders()
         if (freeConclusionUsed() && !isTripUnlocked(key)) {
           uni.navigateTo({ url:'/pages/paywall/paywall?key=' + encodeURIComponent(key),
             fail: () => { this.error = 'Could not open the unlock page. Please retry.' } }); return

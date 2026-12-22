@@ -63,3 +63,8 @@ Method: codex-cli 0.164, full code inline, two passes (app / backend); every fin
 
 ### Left for real-device / deployment
 App: sandbox 3 tiers + consumable repeat/kill-redelivery, paywall-return unlock, Single from conclusion, Terms/Privacy webview, canvas after unlock, renewal timing, txn-date tz, base smoke + Info.plist, tabBar icons. Backend: AWC field names/units on live payload, NOMADS 206 format, GFS grid dims, proxy rate-limit/TRUST_PROXY, eccodes smoke + real JFK-LAX/SIN-NRT briefings.
+
+## Reminder change audit 2026-12-22 (Xin: add local reminders)
+Scope: Push module in manifest, app/common/reminders.js (evening-before 19:00 + 3h-before, delay-seconds scheduling, clear+reschedule-all cancel semantics, paid-layer gate), trips/settings/paywall/home wiring, tap-to-trip handler.
+Codex findings: 3 High (disable could silently leave notifications if clear fails; partial scheduling failures reported as success; Settings enable bypassed paid-gate messaging), 2 Medium (enable with zero eligible trips reported plain success + permission-prompt copy; home rescheduled before single-credit unlock). All fixed same day: clearFailed surfaced in UI, partial-failure modal/toasts, honest Settings copy (unlocked trips / schedules when unlocked), reschedule moved after credit consumption and added after purchase/restore. Clean: Push module present, delay seconds, past-time filtering, local-only copy.
+Code-level only — real-device list in docs/test-cases.md (permission grant/deny, foreground/background/killed delivery, delete/edit/toggle no duplicates, timezone).

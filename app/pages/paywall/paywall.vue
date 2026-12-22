@@ -3,7 +3,7 @@
     <view class="close" @tap="back">✕</view>
     <image class="logo" src="/static/icon-1024.png" mode="aspectFit" />
     <view class="h1">Fly calmer, with a pilot-style briefing</view>
-    <view class="muted">Segment timeline · why it bumps · what pilots do · route map · offline</view>
+    <view class="muted">Segment timeline · why it bumps · what pilots do · route map · departure reminders · offline</view>
     <view class="plan" :class="{sel:selected==='yearly'}" @tap="selected='yearly'">
       <view class="tag">BEST VALUE</view>
       <view class="planrow"><text class="planname">Yearly</text><text class="price">{{ prices.yearly }}/year</text></view>
@@ -31,6 +31,7 @@
 <script>
 import { loadProducts, purchase, restoreDetailed } from '../../common/iap.js'
 import { TERMS_URL, PRIVACY_URL } from '../../common/config.js'
+import { rescheduleAllReminders } from '../../common/reminders.js'
 export default {
   data() { return { selected:'yearly', prices:{single:'—',weekly:'—',yearly:'—'},
     ready:false, busy:false, error:'', key:'', terms:TERMS_URL, privacy:PRIVACY_URL } },
@@ -55,6 +56,7 @@ export default {
       this.busy = true; this.error = ''
       try {
         await purchase(this.selected, this.key)
+        rescheduleAllReminders()
         uni.showToast({ title:(this.selected==='single'&&!this.key)?'Saved for your next flight':'Unlocked', icon:'success' })
         setTimeout(() => this.back(), 600)
       } catch (e) {
@@ -66,7 +68,7 @@ export default {
       this.busy = true; this.error = ''
       try {
         const r = await restoreDetailed()
-        if (r.owned) { uni.showToast({ title:'Restored', icon:'success' }); setTimeout(() => this.back(), 600) }
+        if (r.owned) { rescheduleAllReminders(); uni.showToast({ title:'Restored', icon:'success' }); setTimeout(() => this.back(), 600) }
         else this.error = 'No subscription found for this Apple ID. Restore recovers subscriptions only; Single Flight credits are stored on this device.'
       } catch (e) { this.error = 'Restore is unavailable right now. Please retry.' }
       finally { this.busy = false }
