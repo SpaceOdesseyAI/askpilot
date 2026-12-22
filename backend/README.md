@@ -1,6 +1,8 @@
-# backend — AskPilot 数据链路服务（Day-1 本地可运行版）
+# backend — AskPilot 数据链路服务
 
-状态：**本地可运行，未部署。** 部署位置等猫哥确认（Xin 2026-12-22 定），确认前不要上任何服务器。
+状态：**已部署并通过线上实测**（2026-12-22）。线上地址为 `https://ykp.yuchetech.com/askpilot/api/`，服务器目录为 `/www/wwwroot/ykp.yuchetech.com/askpilot/backend`。`/health`、机场搜索和 JFK–LAX 八段简报均已实测成功。
+
+线上使用 PM2 进程 `askpilot-backend`，本机监听 `127.0.0.1:18787`，由现有 Nginx HTTPS vhost 代理 `/askpilot/api/`。该 CentOS 7 主机 glibc 2.17 不支持其已安装的 Node 18 二进制，因此当前用 Node 16.20.2 的实验性 fetch 启动；完整简报实测通过。后续建议迁到较新系统/Node 18+，避免依赖实验性 API。
 
 ## 架构
 - `server.js` — Node ≥18，零 npm 依赖。接口：
@@ -24,13 +26,14 @@ npm test                          # 冒烟测试
 ```
 无密钥：全部数据源为 NOAA 免费接口，无需 API key。`.env.example` 只有端口/路径配置。
 
-## 需要猫哥确认的部署事项（确认后再部署）
-1. **服务器**：部署在哪台（现有 ykp 服务器还是新机）？需 Node ≥18 + Python3 + eccodes/numpy，磁盘缓存约几百 MB（GRIB 按时次缓存，worker 每轮自动清理 48 小时前文件）。
-2. **域名/路径**：建议 `https://ykp.yuchetech.com/askpilot/api/`（与隐私/支持页同域），或独立子域名；确认后把地址填进 App `common/config.js` 的 `API_BASE`。
-3. **HTTPS**：证书与反向代理（nginx）配置；App 只连 HTTPS。
-4. **进程守护**：pm2/systemd 常驻 + 开机自启 + 日志轮转。
-5. **定时任务**：当前为请求时按需拉取+缓存，无需 cron；如要预热缓存（每 6h 拉 GFS、每小时拉 GTG），部署时再定。
-6. **监控**：/health 探活；数据源失败率告警后续加。
+## 线上运维
+- PM2 进程：`askpilot-backend`；配置已 `pm2 save`。
+- Nginx 片段：`/www/server/panel/vhost/nginx/extension/ykp.yuchetech.com/askpilot.conf`；`nginx -t` 已通过。
+- 运行目录：`/www/wwwroot/ykp.yuchetech.com/askpilot/backend`；Python venv 为 `.venv`，GRIB 缓存为 `cache/`。
+- 环境：`PORT=18787`、`PYTHON_BIN=/www/wwwroot/ykp.yuchetech.com/askpilot/backend/.venv/bin/python`、`ASKPILOT_CACHE=/www/wwwroot/ykp.yuchetech.com/askpilot/backend/cache`、`TRUST_PROXY=1`。
+- 依赖：Python 3.9、NumPy 2.0.2、Python eccodes 2.42.0；系统 ecCodes 2.30.0（绑定提示推荐 2.39+，但线上简报实测成功）。
+- 数据按请求拉取并缓存，不需要 cron。健康检查：`curl https://ykp.yuchetech.com/askpilot/api/health`。
+- 仍需后续补充：失败率告警/日志轮转，以及升级到原生支持 Node 18+ 的服务器运行环境。
 
 ## 数据纪律
 全免费分层（见 ../docs/data-chain-test.md）；禁用 Open-Meteo 免费层；全球层标注模型估算；不承诺飞行安全；不用精确百分比。

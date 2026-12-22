@@ -5,7 +5,7 @@
 ## 状态
 - App Store Connect 占位完成（2026-12-22）：App ID 6850532911，Bundle com.yuchetech.askpilot，SKU askpilot001，副标题与 Weather/Travel 分类已保存，1.0 Prepare for Submission；订阅组 AskPilot Pro（22738490），三档 IAP 均 Ready to Submit、Family Sharing 关闭、175 区（详见 SYNC.md）。
 - PRD、原型（7 屏）、宣传图（6 张）、icon 定版、数据链路实测均已完成。
-- Day-1 已开工（2026-12-22）：backend 本地可运行（Node + Python GRIB worker，JFK-LAX/JFK-LHR/SIN-HND 实测通；**未部署，等猫哥确认部署位置**）；app uni-app 骨架 8 页 + IAP/门控/离线机场库，API_BASE 占位待填。
+- Day-1 已开工（2026-12-22）：backend 已部署到 `https://ykp.yuchetech.com/askpilot/api/`，线上健康检查、机场搜索和 JFK-LAX 简报实测通过；app uni-app 骨架 8 页 + IAP/门控/离线机场库，API_BASE 已配置。签名/真机验证仍待完成。
 
 ## 打包提醒
 - 旧 Apple 证书（Development×2、iOS Development、Distribution）已于 2026-12-22 由猫哥吊销删除，关联 provisioning profiles 已失效。打包/上传前必须用新证书重新生成 profiles 再签名，不要再用旧证书。线上已发布 App 与待审提交不受影响。
