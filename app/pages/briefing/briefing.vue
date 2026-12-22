@@ -21,7 +21,7 @@
   </view>
   <view v-else class="card">
     <view class="h1" style="font-size:20px">This briefing is locked</view>
-    <view class="btn-primary" style="margin-top:14px" @tap="go('/pages/paywall/paywall')">Unlock</view>
+    <view class="btn-primary" style="margin-top:14px" @tap="go('/pages/paywall/paywall?key=' + key)">Unlock</view>
   </view>
 </template>
 <script>

@@ -1,5 +1,5 @@
 import { PRODUCT_IDS } from './config.js'
-import { clearExpiredPro, getProState, isPro, setPro, unlockTrip } from './store.js'
+import { addSingleCredit, clearExpiredPro, getProState, isPro, setPro, unlockTrip } from './store.js'
 
 // Built-in appleiap channel, adapted from TonePurge's audited IAP code
 // (2026-12-16 P0/P1 fixes). Lessons carried over:
@@ -206,6 +206,7 @@ function finishTransaction(ch, transaction) {
 export function purchase(plan, tripKey) {
   if (purchasePromise) return purchasePromise
   if (!PRODUCT_IDS[plan]) return Promise.reject(new Error('Unknown product.'))
+  if (plan === 'single' && !tripKey) return Promise.reject(new Error('Choose a flight first, then unlock its briefing.'))
 
   purchasePromise = (async () => {
     const ch = await getChannel()
@@ -229,7 +230,7 @@ export function purchase(plan, tripKey) {
             err.code = parsed.reason
             return reject(err)
           }
-          if (plan === 'single') { if (tripKey) unlockTrip(tripKey) }
+          if (plan === 'single') unlockTrip(tripKey)
           else setPro(true, plan, parsed.ts)
           await finishTransaction(ch, res)
           resolve(res)
@@ -259,6 +260,8 @@ async function restoreOnce() {
   const ownedTransactions = processed.filter(t => t.plan !== 'single' && t.exp > Date.now())
   const best = ownedTransactions.reduce((winner, item) => (!winner || item.exp > winner.exp ? item : winner), null)
 
+  const restoredSingles = processed.filter(t => t.plan === 'single')
+  restoredSingles.forEach(() => addSingleCredit())
   if (best) {
     setPro(true, best.plan, best.ts)
   } else {
@@ -273,8 +276,9 @@ async function restoreOnce() {
   await Promise.all(processed.map(t => finishTransaction(ch, t.transaction)))
 
   return {
-    status: best ? 'owned' : 'none',
-    owned: !!best,
+    status: (best || restoredSingles.length) ? 'owned' : 'none',
+    owned: !!best || restoredSingles.length > 0,
+    singleCredits: restoredSingles.length,
     plan: best ? best.plan : '',
     transactionCount: parsedTransactions.length,
     processedCount: processed.length,

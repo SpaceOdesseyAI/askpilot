@@ -25,7 +25,7 @@
       <text @tap="openUrl(terms)">Terms</text><text> · </text>
       <text @tap="openUrl(privacy)">Privacy</text>
     </view>
-    <view class="muted small">Subscriptions auto-renew unless cancelled at least 24 hours before the period ends. Manage or cancel anytime in your App Store account settings. Single Flight is a one-time purchase for one trip and does not renew.</view>
+    <view class="muted small">Subscriptions auto-renew until cancelled. Manage or cancel anytime in your App Store account settings; cancel before the renewal date to avoid the next charge. Single Flight is a one-time purchase for one trip and does not renew.</view>
   </view>
 </template>
 <script>

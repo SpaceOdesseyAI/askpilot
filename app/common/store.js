@@ -1,6 +1,6 @@
 // Entitlements + trips + free-first-flight marker (local only, no account).
 const K = { pro:'ap_pro', proExpiry:'ap_pro_expiry', proPlan:'ap_pro_plan',
-  unlockedTrips:'ap_unlocked_trips', freeUsed:'ap_free_conclusion_used', trips:'ap_trips' }
+  unlockedTrips:'ap_unlocked_trips', freeUsed:'ap_free_conclusion_used', trips:'ap_trips', singleCredits:'ap_single_credits' }
 const PERIOD_DAYS = { weekly:7, yearly:365 }
 
 export const isPro = () => {
@@ -30,6 +30,9 @@ export const unlockTrip = (key) => {
   const list = uni.getStorageSync(K.unlockedTrips) || []
   if (!list.includes(key)) { list.push(key); uni.setStorageSync(K.unlockedTrips,list) }
 }
+export const addSingleCredit = () => uni.setStorageSync(K.singleCredits, (Number(uni.getStorageSync(K.singleCredits))||0)+1)
+export const consumeSingleCredit = (key) => { const n = Number(uni.getStorageSync(K.singleCredits))||0
+  if (n<=0) return false; uni.setStorageSync(K.singleCredits,n-1); unlockTrip(key); return true }
 export const isTripUnlocked = (key) => isPro() || (uni.getStorageSync(K.unlockedTrips)||[]).includes(key)
 // Free layer: first flight overall conclusion per device
 export const freeConclusionUsed = () => !!uni.getStorageSync(K.freeUsed)

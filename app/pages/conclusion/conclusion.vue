@@ -14,7 +14,7 @@
     <view class="card" v-else>
       <view class="h1" style="font-size:20px">Want the full pilot briefing?</view>
       <view class="muted">Segment-by-segment timeline, why it may bump, what pilots do, reminders and offline access.</view>
-      <view class="btn-primary" style="margin-top:14px" @tap="go('/pages/paywall/paywall')">Unlock Briefing</view>
+      <view class="btn-primary" style="margin-top:14px" @tap="go('/pages/paywall/paywall?key=' + key)">Unlock Briefing</view>
     </view>
     <view class="card"><view class="btn-ghost" @tap="share">Share Outlook</view></view>
   </view>

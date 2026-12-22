@@ -30,7 +30,7 @@
 <script>
 import { searchAirports } from '../../common/airports.js'
 import { fetchBriefing, tripKeyOf } from '../../common/api.js'
-import { saveTrip, markFreeConclusionUsed } from '../../common/store.js'
+import { saveTrip, markFreeConclusionUsed, freeConclusionUsed, isTripUnlocked, consumeSingleCredit } from '../../common/store.js'
 export default {
   data() { const d = new Date(Date.now() + 86400000)
     return { fromQ:'', toQ:'', from:null, to:null, fromList:[], toList:[],
@@ -53,6 +53,10 @@ export default {
         const key = tripKeyOf(this.from.iata, this.to.iata, this.date)
         saveTrip({ key, origin:this.from.iata, dest:this.to.iata, date:this.date, time:this.time,
           departure:dep.toISOString(), briefing, savedAt:Date.now() })
+        if (!isTripUnlocked(key)) consumeSingleCredit(key)
+        if (freeConclusionUsed() && !isTripUnlocked(key)) {
+          uni.navigateTo({ url:'/pages/paywall/paywall?key=' + key }); return
+        }
         markFreeConclusionUsed()
         uni.navigateTo({ url:'/pages/conclusion/conclusion?key=' + key })
       } catch (e) { this.error = e.message || 'Something went wrong. Please retry.' }
