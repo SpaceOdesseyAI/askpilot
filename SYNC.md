@@ -10,7 +10,7 @@
 | Bundle ID | com.yuchetech.askpilot |
 | SKU | askpilot001 |
 | App ID（Apple ID） | 6850532911（ASC 占位完成 2026-12-22，1.0 Prepare for Submission） |
-| 单次简报 IAP | askpilot.briefing.single（Apple ID 6850535785），$4.99，一次性不续费，非消耗型绑定行程，Ready to Submit，175 区 |
+| 单次简报 IAP | askpilot.briefing.credit（Apple ID 6850560395），$4.99，一次性不续费，消耗型（买一次用一次、可重复购买；无行程可先买存额度），Ready to Submit，175 区。旧非消耗型 askpilot.briefing.single 已于 2026-12-22 删除 |
 | 周订阅 IAP | askpilot.pro.weekly（Apple ID 6850533875），$6.99/周，自动续订，Ready to Submit，175 区 |
 | 年订阅 IAP | askpilot.pro.yearly（Apple ID 6850534729），$19.99/年，自动续订，Best Value 默认选中，Ready to Submit，175 区 |
 | 订阅组 | AskPilot Pro（组 ID 22738490，周/年同一组） |

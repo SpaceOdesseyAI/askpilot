@@ -22,3 +22,5 @@ Sandbox purchase/restore 3 tiers, weekly renewal recovery, canvas taps, local re
 
 
 > 更新 2026-12-22（Xin）：单次档无行程也可购买，先买后用——无 trip key 购买发一个 briefing credit，下次查航班自动抵用；有 trip key 直接解锁该行程。
+
+> 更新 2026-12-22：单次档改为消耗型 askpilot.briefing.credit（Apple ID 6850560395），旧非消耗型 askpilot.briefing.single 已删；恢复购买不再发放单次额度（消耗型不可恢复），本报告中涉及旧 ID/恢复单次的结论已被此变更取代。

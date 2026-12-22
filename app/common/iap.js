@@ -261,8 +261,9 @@ async function restoreOnce() {
   const ownedTransactions = processed.filter(t => t.plan !== 'single' && t.exp > Date.now())
   const best = ownedTransactions.reduce((winner, item) => (!winner || item.exp > winner.exp ? item : winner), null)
 
-  const restoredSingles = processed.filter(t => t.plan === 'single')
-  restoredSingles.forEach(() => addSingleCredit())
+  // Consumable single-briefing credits are NOT restored by Apple;
+  // restore only recovers subscriptions. Unused credits live locally.
+  const restoredSingles = []
   if (best) {
     setPro(true, best.plan, best.ts)
   } else {
