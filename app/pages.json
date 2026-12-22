@@ -1,0 +1,82 @@
+{
+  "globalStyle": {
+    "navigationBarBackgroundColor": "#0B1324",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "AskPilot",
+    "backgroundColor": "#F6F7FA"
+  },
+  "pages": [
+    {
+      "path": "pages/home/home",
+      "style": {
+        "navigationBarTitleText": "AskPilot"
+      }
+    },
+    {
+      "path": "pages/conclusion/conclusion",
+      "style": {
+        "navigationBarTitleText": "Your Flight Outlook"
+      }
+    },
+    {
+      "path": "pages/briefing/briefing",
+      "style": {
+        "navigationBarTitleText": "Pilot Briefing"
+      }
+    },
+    {
+      "path": "pages/routemap/routemap",
+      "style": {
+        "navigationBarTitleText": "Route Map"
+      }
+    },
+    {
+      "path": "pages/trips/trips",
+      "style": {
+        "navigationBarTitleText": "My Trips"
+      }
+    },
+    {
+      "path": "pages/knowledge/knowledge",
+      "style": {
+        "navigationBarTitleText": "Calm Flying Guide"
+      }
+    },
+    {
+      "path": "pages/paywall/paywall",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/settings/settings",
+      "style": {
+        "navigationBarTitleText": "Settings"
+      }
+    }
+  ],
+  "tabBar": {
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "color": "#8a8a93",
+    "selectedColor": "#0B1324",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "Check Flight"
+      },
+      {
+        "pagePath": "pages/trips/trips",
+        "text": "My Trips"
+      },
+      {
+        "pagePath": "pages/knowledge/knowledge",
+        "text": "Guide"
+      },
+      {
+        "pagePath": "pages/settings/settings",
+        "text": "Settings"
+      }
+    ]
+  }
+}

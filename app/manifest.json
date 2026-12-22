@@ -1,0 +1,60 @@
+{
+  "name": "AskPilot",
+  "appid": "__UNI__ASKPILOT_PLACEHOLDER",
+  "description": "Turbulence forecast and pilot-style flight briefing for nervous flyers.",
+  "versionName": "1.0.0",
+  "versionCode": 100,
+  "transformPx": false,
+  "vueVersion": "3",
+  "uniStatistics": {
+    "enable": false
+  },
+  "app-plus": {
+    "compilerVersion": 3,
+    "usingComponents": true,
+    "nvueStyleCompiler": "uni-app",
+    "splashscreen": {
+      "alwaysShowBeforeRender": true,
+      "waiting": true,
+      "autoclose": true,
+      "delay": 0
+    },
+    "modules": {
+      "Payment": {}
+    },
+    "distribute": {
+      "ios": {
+        "bundleIdentifier": "com.yuchetech.askpilot",
+        "idfa": false,
+        "dSYMs": false,
+        "capabilities": {
+          "inAppPurchase": true
+        },
+        "infoPlist": {
+          "ITSAppUsesNonExemptEncryption": false
+        },
+        "privacyDescription": {}
+      },
+      "icons": {
+        "ios": {
+          "appstore": "static/icon-1024.png",
+          "iphone": {
+            "app@2x": "static/icons/iphone-app-120.png",
+            "app@3x": "static/icons/iphone-app-180.png",
+            "notification@2x": "static/icons/iphone-notification-40.png",
+            "notification@3x": "static/icons/iphone-notification-60.png",
+            "settings@2x": "static/icons/iphone-settings-58.png",
+            "settings@3x": "static/icons/iphone-settings-87.png",
+            "spotlight@2x": "static/icons/iphone-spotlight-80.png",
+            "spotlight@3x": "static/icons/iphone-spotlight-120.png"
+          }
+        }
+      }
+    },
+    "sdkConfigs": {
+      "payment": {
+        "appleiap": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "askpilot-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AskPilot turbulence briefing backend (free NOAA data chain)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test/smoke.js" },
+  "engines": { "node": ">=18" }
+}

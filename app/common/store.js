@@ -1,0 +1,43 @@
+// Entitlements + trips + free-first-flight marker (local only, no account).
+const K = { pro:'ap_pro', proExpiry:'ap_pro_expiry', proPlan:'ap_pro_plan',
+  unlockedTrips:'ap_unlocked_trips', freeUsed:'ap_free_conclusion_used', trips:'ap_trips' }
+const PERIOD_DAYS = { weekly:7, yearly:365 }
+
+export const isPro = () => {
+  if (!uni.getStorageSync(K.pro)) return false
+  const exp = Number(uni.getStorageSync(K.proExpiry) || 0)
+  return exp > Date.now() // missing/invalid expiry = not entitled (fail closed)
+}
+export const setPro = (v, plan, fromTs) => {
+  if (!v) { uni.setStorageSync(K.pro,''); uni.setStorageSync(K.proExpiry,''); uni.setStorageSync(K.proPlan,''); return }
+  uni.setStorageSync(K.pro,1)
+  if (plan) uni.setStorageSync(K.proPlan,plan)
+  if (PERIOD_DAYS[plan]) {
+    const cur = Number(uni.getStorageSync(K.proExpiry) || 0)
+    const next = (fromTs || Date.now()) + PERIOD_DAYS[plan]*86400000
+    uni.setStorageSync(K.proExpiry, Math.max(cur,next))
+  }
+}
+export const getProState = () => ({ hasProMarker:!!uni.getStorageSync(K.pro),
+  plan:uni.getStorageSync(K.proPlan)||'', expiry:Number(uni.getStorageSync(K.proExpiry)||0) })
+export const clearExpiredPro = () => {
+  const s = getProState()
+  if (!s.hasProMarker || s.expiry > Date.now()) return false
+  setPro(false); return true
+}
+// Single-flight purchase unlocks one trip key (ORIGIN-DEST-YYYY-MM-DD)
+export const unlockTrip = (key) => {
+  const list = uni.getStorageSync(K.unlockedTrips) || []
+  if (!list.includes(key)) { list.push(key); uni.setStorageSync(K.unlockedTrips,list) }
+}
+export const isTripUnlocked = (key) => isPro() || (uni.getStorageSync(K.unlockedTrips)||[]).includes(key)
+// Free layer: first flight overall conclusion per device
+export const freeConclusionUsed = () => !!uni.getStorageSync(K.freeUsed)
+export const markFreeConclusionUsed = () => uni.setStorageSync(K.freeUsed,1)
+// Saved trips (with cached briefing for offline)
+export const listTrips = () => uni.getStorageSync(K.trips) || []
+export const saveTrip = (trip) => {
+  const trips = listTrips().filter(t => t.key !== trip.key)
+  trips.unshift(trip); uni.setStorageSync(K.trips, trips)
+}
+export const removeTrip = (key) => uni.setStorageSync(K.trips, listTrips().filter(t => t.key !== key))

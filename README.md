@@ -5,7 +5,7 @@
 ## 状态
 - App Store Connect 占位完成（2026-12-22）：App ID 6850532911，Bundle com.yuchetech.askpilot，SKU askpilot001，副标题与 Weather/Travel 分类已保存，1.0 Prepare for Submission；订阅组 AskPilot Pro（22738490），三档 IAP 均 Ready to Submit、Family Sharing 关闭、175 区（详见 SYNC.md）。
 - PRD、原型（7 屏）、宣传图（6 张）、icon 定版、数据链路实测均已完成。
-- uni-app 代码与后端待开工日期确定后启动（占位 ID 已齐）。
+- Day-1 已开工（2026-12-22）：backend 本地可运行（Node + Python GRIB worker，JFK-LAX/JFK-LHR/SIN-HND 实测通；**未部署，等猫哥确认部署位置**）；app uni-app 骨架 8 页 + IAP/门控/离线机场库，API_BASE 占位待填。
 
 ## 已定版要点
 - 标题 AskPilot: Turbulence Forecast；副标题 Fear of Flying Relief & Alerts

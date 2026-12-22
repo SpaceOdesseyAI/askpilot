@@ -1,0 +1,73 @@
+<template>
+  <view>
+    <view class="card hero">
+      <image class="logo" src="/static/icon-1024.png" mode="aspectFit" />
+      <view class="h1">Will your flight be bumpy?</view>
+      <view class="muted">A calm, pilot-style briefing for your exact route — before you fly.</view>
+      <view class="badge">Global Forecast</view>
+    </view>
+    <view class="card">
+      <view class="label">From</view>
+      <input class="input" v-model="fromQ" placeholder="City or airport code" @input="fromList = search(fromQ)" />
+      <view v-for="a in fromList" :key="'f'+a.iata" class="airport" @tap="pick('from', a)">
+        <text class="code">{{ a.iata }}</text><text>{{ a.city }} · {{ a.name }}</text></view>
+      <view class="label">To</view>
+      <input class="input" v-model="toQ" placeholder="City or airport code" @input="toList = search(toQ)" />
+      <view v-for="a in toList" :key="'t'+a.iata" class="airport" @tap="pick('to', a)">
+        <text class="code">{{ a.iata }}</text><text>{{ a.city }} · {{ a.name }}</text></view>
+      <view class="label">Departure date</view>
+      <picker mode="date" :value="date" @change="date = $event.detail.value">
+        <view class="input">{{ date }}</view></picker>
+      <view class="label">Departure time</view>
+      <picker mode="time" :value="time" @change="time = $event.detail.value">
+        <view class="input">{{ time }}</view></picker>
+      <view v-if="error" class="error">{{ error }}</view>
+      <view class="btn-primary" @tap="check">{{ loading ? 'Checking…' : 'Check Turbulence' }}</view>
+      <view class="muted center">First flight outlook is free. Forecast guidance, not a guarantee.</view>
+    </view>
+  </view>
+</template>
+<script>
+import { searchAirports } from '../../common/airports.js'
+import { fetchBriefing, tripKeyOf } from '../../common/api.js'
+import { saveTrip, markFreeConclusionUsed } from '../../common/store.js'
+export default {
+  data() { const d = new Date(Date.now() + 86400000)
+    return { fromQ:'', toQ:'', from:null, to:null, fromList:[], toList:[],
+      date: d.toISOString().slice(0,10), time:'09:00', loading:false, error:'' } },
+  methods: {
+    search(q) { return searchAirports(q) },
+    pick(which, a) {
+      if (which === 'from') { this.from = a; this.fromQ = a.iata + ' · ' + a.city; this.fromList = [] }
+      else { this.to = a; this.toQ = a.iata + ' · ' + a.city; this.toList = [] }
+    },
+    async check() {
+      this.error = ''
+      if (!this.from || !this.to) { this.error = 'Please choose both airports from the list.'; return }
+      if (this.from.iata === this.to.iata) { this.error = 'Departure and arrival airports must differ.'; return }
+      const dep = new Date(this.date + 'T' + this.time + ':00')
+      if (dep < new Date(Date.now() - 3600000)) { this.error = 'Departure time is in the past.'; return }
+      this.loading = true
+      try {
+        const briefing = await fetchBriefing(this.from.iata, this.to.iata, dep.toISOString())
+        const key = tripKeyOf(this.from.iata, this.to.iata, this.date)
+        saveTrip({ key, origin:this.from.iata, dest:this.to.iata, date:this.date, time:this.time,
+          departure:dep.toISOString(), briefing, savedAt:Date.now() })
+        markFreeConclusionUsed()
+        uni.navigateTo({ url:'/pages/conclusion/conclusion?key=' + key })
+      } catch (e) { this.error = e.message || 'Something went wrong. Please retry.' }
+      this.loading = false
+    }
+  }
+}
+</script>
+<style>
+.hero{text-align:left}.logo{width:56px;height:56px;border-radius:14px}
+.badge{display:inline-block;margin-top:10px;background:#E6FFFA;color:#0F766E;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.label{font-size:13px;font-weight:700;color:#6B7280;margin:14px 0 6px}
+.input{background:#F6F7FA;border-radius:12px;padding:13px 14px;font-size:16px}
+.airport{padding:11px 4px;border-bottom:1px solid #F1F2F4;font-size:14px}
+.code{font-weight:800;margin-right:8px}
+.btn-primary{margin-top:20px}.error{color:#B91C1C;margin-top:12px;font-size:14px}
+.center{text-align:center;margin-top:10px}
+</style>
