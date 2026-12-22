@@ -211,9 +211,12 @@ async function buildBriefing({ origin, dest, departure }) {
     ].filter(Boolean),
     // Estimate unless at least one sample actually came from official GTG
     estimate: gtgSamplesUsed === 0,
-    estimateNote: gtgSamplesUsed > 0
-      ? 'Based on NOAA official turbulence guidance and aviation advisories. A forecast, not a promise.'
-      : 'Model estimate from global weather data plus official advisories. A forecast, not a promise.',
+    // Weather is sampled once at the flight midpoint for the whole route;
+    // segment times show where along the flight, not separate forecast times.
+    estimateNote: (gtgSamplesUsed > 0
+      ? 'Based on NOAA official turbulence guidance and aviation advisories.'
+      : 'Model estimate from global weather data plus official advisories.')
+      + ' Conditions sampled at the flight midpoint for the whole route. A forecast, not a promise.',
     updatedAt: new Date().toISOString(),
     alertsStale: alerts.stale
   }

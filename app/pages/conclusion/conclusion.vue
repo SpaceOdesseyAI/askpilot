@@ -1,5 +1,5 @@
 <template>
-  <view v-if="trip">
+  <view v-if="trip && allowed">
     <view class="card">
       <view class="route">{{ b.route }}</view>
       <view class="level" :class="b.overall.level">{{ levelLabel }}</view>
@@ -18,12 +18,17 @@
     </view>
     <view class="card"><view class="btn-ghost" @tap="share">Share Outlook</view></view>
   </view>
+  <view v-else-if="trip" class="card">
+    <view class="h1" style="font-size:20px">This outlook is locked</view>
+    <view class="muted">Your free first conclusion was already used. Unlock this flight to see its outlook and full briefing.</view>
+    <view class="btn-primary" style="margin-top:14px" @tap="go('/pages/paywall/paywall')">Unlock</view>
+  </view>
   <view v-else class="card"><view class="muted">Trip not found. Go back and check a flight first.</view></view>
 </template>
 <script>
-import { listTrips, isTripUnlocked } from '../../common/store.js'
+import { listTrips, isTripUnlocked, freeConclusionUsed, freeConclusionKey } from '../../common/store.js'
 export default {
-  data() { return { trip:null, key:'', unlocked:false } },
+  data() { return { trip:null, key:'', unlocked:false, allowed:false } },
   computed: {
     b() { return this.trip.briefing },
     levelLabel() { return { smooth:'Mostly Smooth', light:'Light Bumpiness Possible', moderate:'A Bumpier Stretch Expected' }[this.b.overall.level] },
@@ -38,7 +43,8 @@ export default {
   methods: {
     refresh() { if (!this.key) return
       this.trip = listTrips().find(t => t.key === this.key) || this.trip
-      this.unlocked = isTripUnlocked(this.key) },
+this.unlocked = isTripUnlocked(this.key)
+      this.allowed = this.unlocked || !freeConclusionUsed() || freeConclusionKey() === this.key },
     go(p) { uni.navigateTo({ url: p + '?key=' + encodeURIComponent(this.key),
       fail: () => uni.showToast({ title:'Could not open page', icon:'none' }) }) },
     share() { uni.shareWithSystem({ type:'text',

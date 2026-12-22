@@ -18,6 +18,7 @@
 </template>
 <script>
 import { listTrips, isTripUnlocked } from '../../common/store.js'
+import { ensureFullBriefing } from '../../common/api.js'
 export default {
   data() { return { trip:null, key:'', unlocked:false } },
   computed: { b() { return this.trip.briefing } },
@@ -28,9 +29,13 @@ export default {
   onShow() { const was = this.unlocked; this.refresh()
     if (this.trip && this.unlocked && !was) this.$nextTick(() => this.draw()) },
   methods: {
-    refresh() { if (!this.key) return
+    async refresh() { if (!this.key) return
       this.trip = listTrips().find(t => t.key === this.key) || this.trip
-      this.unlocked = isTripUnlocked(this.key) },
+      this.unlocked = isTripUnlocked(this.key)
+      if (this.trip && this.unlocked && !(this.trip.briefing.segments || []).length) {
+        try { this.trip = await ensureFullBriefing(this.trip); this.$nextTick(() => this.draw())
+        } catch (e) { uni.showToast({ title:'Could not load full briefing — check connection', icon:'none', duration:3000 }) }
+      } },
     goPaywall() { uni.navigateTo({ url:'/pages/paywall/paywall?key=' + encodeURIComponent(this.key),
       fail: () => uni.showToast({ title:'Could not open page', icon:'none' }) }) },
     draw() {

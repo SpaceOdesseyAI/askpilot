@@ -30,7 +30,6 @@
 <script>
 import { searchAirports } from '../../common/airports.js'
 import { fetchBriefing, tripKeyOf } from '../../common/api.js'
-import { rescheduleAllReminders } from '../../common/reminders.js'
 import { saveTrip, markFreeConclusionUsed, freeConclusionUsed, isTripUnlocked, consumeSingleCredit } from '../../common/store.js'
 export default {
   data() { const d = new Date(Date.now() + 86400000)
@@ -60,17 +59,21 @@ export default {
       try {
         const briefing = await fetchBriefing(this.from.iata, this.to.iata, dep.toISOString())
         const key = tripKeyOf(this.from.iata, this.to.iata, this.date)
-        saveTrip({ key, origin:this.from.iata, dest:this.to.iata, date:this.date, time:this.time,
-          departure:dep.toISOString(), briefing, savedAt:Date.now() })
         if (!isTripUnlocked(key)) consumeSingleCredit(key)
-        rescheduleAllReminders()
+        // Locked trips keep only the free conclusion locally; the paid
+        // segment payload is fetched after unlock (ensureFullBriefing).
+        const toSave = isTripUnlocked(key) ? briefing : { ...briefing, segments: [] }
+        try {
+          saveTrip({ key, origin:this.from.iata, dest:this.to.iata, date:this.date, time:this.time,
+            departure:dep.toISOString(), briefing: toSave, savedAt:Date.now() })
+        } catch (e) { this.error = 'Your outlook loaded but could not be saved on this device. Free up space and retry.'; return }
         if (freeConclusionUsed() && !isTripUnlocked(key)) {
           uni.navigateTo({ url:'/pages/paywall/paywall?key=' + encodeURIComponent(key),
             fail: () => { this.error = 'Could not open the unlock page. Please retry.' } }); return
         }
         // Only spend the free first conclusion when this flight is not
         // already unlocked by Pro or a Single Flight credit.
-        if (!isTripUnlocked(key)) markFreeConclusionUsed()
+        if (!isTripUnlocked(key)) markFreeConclusionUsed(key)
         uni.navigateTo({ url:'/pages/conclusion/conclusion?key=' + encodeURIComponent(key),
           fail: () => { this.error = 'Could not open your outlook. Find it under My Trips.' } })
       } catch (e) { this.error = e.message || 'Something went wrong. Please retry.' }

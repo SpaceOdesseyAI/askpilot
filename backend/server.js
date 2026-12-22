@@ -24,7 +24,10 @@ function rateOk(req) {
   const now = Date.now()
   let r = rate.get(ip)
   if (!r || now - r.at >= RATE_WINDOW) { r = { at: now, n: 0 }; rate.set(ip, r) }
-  if (rate.size > 10000) rate.clear() // bound memory under IP churn
+  if (rate.size > 10000) { // bound memory: expire old, evict oldest (never reset all)
+    for (const [k, v] of rate) if (now - v.at >= RATE_WINDOW) rate.delete(k)
+    while (rate.size > 10000) rate.delete(rate.keys().next().value)
+  }
   return ++r.n <= RATE_MAX
 }
 

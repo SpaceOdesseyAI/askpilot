@@ -1,6 +1,6 @@
 # AskPilot — App Store Description（定版 2026-12-22）
 
-> 直接粘贴到 App Store Connect 描述栏。真实性约束：不承诺实时追踪/飞行安全/精确百分比；alerts 指本地出发提醒；route map 只称 route map；全球航线标注 model estimate。
+> 直接粘贴到 App Store Connect 描述栏。真实性约束：不承诺实时追踪/飞行安全/精确百分比；不做 Push/本地提醒，不承诺 alerts/reminders；route map 只称 route map；全球航线标注 model estimate。
 
 ---
 
@@ -15,7 +15,7 @@ WHAT YOU GET
 • Free first check — your first flight includes a free overall conclusion: the expected smoothness level and the bumpiest period of the trip.
 • Pilot-style briefing — a segment-by-segment timeline from climb to descent, with expected intensity (smooth, light, or moderate), timing, causes, and what pilots normally do about it.
 • Route map — your route drawn with color-coded turbulence segments, so you can see where the bumpy air is expected.
-• Departure reminders — save your trip and get a local reminder the evening before and a few hours before take-off to view the latest briefing.
+• Saved trips — save your trip and re-open it before departure to view the latest briefing.
 • Offline briefing — briefings you generate are saved on your device, ready to re-read in airplane mode.
 • Calm-your-nerves cards — free short reads on why turbulence is normal, what those aircraft sounds mean, and how to feel more comfortable when the ride gets bumpy.
 • Share your briefing — send a summary card to whoever is flying with you, or waiting for you.

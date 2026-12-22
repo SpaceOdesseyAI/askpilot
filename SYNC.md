@@ -16,13 +16,13 @@
 | 订阅组 | AskPilot Pro（组 ID 22738490，周/年同一组） |
 | 试用/首年折扣 | 无 |
 | Family Sharing | 全部关闭 |
-| 免费层 | 首个航班总体结论（整体等级 + 最颠时段）；详细逐段简报/航线图/提醒刷新/离线进付费层；知识卡免费 |
+| 免费层 | 首个航班总体结论（整体等级 + 最颠时段）；详细逐段简报/航线图/离线进付费层；知识卡免费 |
 | Icon | Option 05 Plane Over Waves（深海军蓝底、白飞机飞越平顺波浪线） |
 | 关键词栏 | flight,tracker,free,fly,nervous,flyer,bumpy,calm,calming,jetstream,anxiety,route,wind,aircraft,radar |
 | 数据源 | 全免费：美国本土 NOAA GTG（≤18h）+ GTGN 临飞叠加；全球 GFS 自算指数（标注估算）；AWC SIGMET/G-AIRMET/PIREP 警报叠加；禁用 Open-Meteo 免费层 |
-| MVP 范围 | 机场+时间输入、免费结论、付费逐段简报、航线图、保存行程+本地提醒、离线/分享、恐飞知识卡、付费墙三档；不做航班号识别/实时追踪/服务器推送/账号/AI 对话 |
+| MVP 范围 | 机场+时间输入、免费结论、付费逐段简报、航线图、保存行程、离线/分享、恐飞知识卡、付费墙三档；不做航班号识别/实时追踪/Push 与本地提醒/服务器推送/账号/AI 对话 |
 | 表达红线 | 标注数据更新时间与估算性质；不承诺飞行安全；不用精确百分比表述平稳比例 |
 
 
-> 更新 2026-12-22（Xin）：本地提醒已实现（Push 模块，前一晚 19:00 + 起飞前 3 小时，付费层行程；代码级完成，真机待验见 docs/test-cases.md），副标题已改为 Fear of Flying, Calm & Bumpy（28/30，calm/bumpy 均 6657，Xin 定版）；本地提醒保留。ASC 副标题待同步修改。
+> 更新 2026-12-22（Xin）：**取消 Push/本地提醒**（取代同日早些时候“本地提醒已实现/保留”的决定；商店文案、条款/隐私/支持页、PRD、测试用例均已同步删除提醒承诺，保存行程保留、出发前打开 App 刷新简报）。副标题 Fear of Flying, Calm & Bumpy（28/30，calm/bumpy 均 6657，Xin 定版）不变。ASC 副标题待同步修改。
 > 更新 2026-12-22（Xin）：单次档无行程也可购买，先买后用——无 trip key 购买发一个 briefing credit，下次查航班自动抵用；有 trip key 直接解锁该行程。

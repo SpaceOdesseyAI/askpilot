@@ -1,6 +1,6 @@
 # AskPilot: Turbulence Forecast
 
-出发前告诉恐飞乘客"这趟航班颠不颠、颠在哪一段、为什么、飞行员会怎么做、我该怎么应对"的 iOS App（uni-app）。免费首个航班总体结论，付费解锁逐段飞行员式简报 + 航线图 + 出发前提醒；覆盖美国本土与国际航班。
+出发前告诉恐飞乘客"这趟航班颠不颠、颠在哪一段、为什么、飞行员会怎么做、我该怎么应对"的 iOS App（uni-app）。免费首个航班总体结论，付费解锁逐段飞行员式简报 + 航线图 + 保存行程/离线查看；覆盖美国本土与国际航班。
 
 ## 状态
 - App Store Connect 占位完成（2026-12-22）：App ID 6850532911，Bundle com.yuchetech.askpilot，SKU askpilot001，副标题与 Weather/Travel 分类已保存，1.0 Prepare for Submission；订阅组 AskPilot Pro（22738490），三档 IAP 均 Ready to Submit、Family Sharing 关闭、175 区（详见 SYNC.md）。

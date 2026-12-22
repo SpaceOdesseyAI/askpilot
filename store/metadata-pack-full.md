@@ -4,7 +4,7 @@
 - 数据源统一为 Diandian US；手动实查与 Flying Calmly、Turbli+、Turbulence Forecast 三家竞品词表合并。
 - App Store Connect 中按索引字段处理：标题、副标题、关键词栏、推广文本、应用描述、宣传截图文案。高热词自然、均匀分布，不在每个字段机械重复，也不堆砌。
 - IAP 显示名不参与搜索索引，不为蹭词改名；用清晰的品牌/套餐名即可。
-- `free`、`flight tracker`、`alerts` 等表述以最终功能为准：没有真实免费功能、航班追踪或提醒功能时，提交前必须删除或替换，不能只为覆盖关键词承诺功能。
+- `free`、`flight tracker` 等表述以最终功能为准：没有真实免费功能或航班追踪时，提交前必须删除或替换，不能只为覆盖关键词承诺功能。`alerts`/提醒表述已删除——2026-12-22 Xin 决定不做 Push/本地提醒，不得再承诺。
 - 分类已定：主分类 Weather，副分类 Travel。ASC 占位完成（2026-12-22）：App ID 6850532911，Bundle com.yuchetech.askpilot，SKU askpilot001，订阅组 AskPilot Pro（22738490），三档 IAP Ready to Submit（weekly 6850533875 / yearly 6850534729 / single 消耗型 askpilot.briefing.credit 6850560395（旧非消耗型已删）），Family Sharing 关闭，175 区。
 
 ## 合并关键词证据与处置（Diandian US，2026-12-22）
@@ -63,20 +63,20 @@ flight,tracker,free,fly,nervous,flyer,bumpy,calm,calming,jetstream,anxiety,route
 组合覆盖：`flight tracker`、`flight tracker free`、`fly tracker`、`nervous flyer`、`bumpy`、`calm`、`calming`、`jetstream`、`flight anxiety`、`aircraft`、`fly radar`；`travel weather` 由 Travel 副分类与 Weather 主分类承接，`flight weather` 由 `flight` 与 Weather 主分类组合。分类定版后删除与分类名重复的 `travel,weather`，腾出字符给已验证热词 `aircraft` 5651 与 `fly radar` 5398；`radar` 以真实航班地图/追踪视图为条件。
 
 ### 推广文本（170/170）
-Know your turbulence forecast before you fly. AskPilot calms fear of flying with pilot-style explanations, bumpy alerts, flight weather and travel weather for your route.
+Know your turbulence forecast before you fly. AskPilot calms fear of flying with pilot-style explanations, bumpy timing, flight weather and travel weather for your route.
 
 覆盖：`turbulence forecast`、`fear of flying`、`pilot`、`bumpy`、`flight weather`、`travel weather`、`route`，并以 `calms` 自然承接 calm 语境。
 
-### 应用描述（953 字符，功能范围与订阅条款待确认）
+### 应用描述（954 字符，功能范围与订阅条款待确认）
 Nervous about turbulence on your next flight? AskPilot gives you a clear turbulence forecast for your exact route, so fear of flying does not have to mean flying blind.
 
 Enter your flight to see when the ride is likely to be smooth, when bumpy moments may begin, and how long they may last. AskPilot explains the flight weather and travel weather along your route in plain pilot language, including how jetstream winds can shape the turbulence you feel.
 
-Built for every nervous flyer, AskPilot combines a flight tracker view with timely alerts and calm, pilot-style explanations before departure and during your journey. Understand what the air is doing, why the aircraft moves the way it does, and what pilots normally expect along the route.
+Built for every nervous flyer, AskPilot combines a flight tracker view with segment timing and calm, pilot-style explanations before departure and during your journey. Understand what the air is doing, why the aircraft moves the way it does, and what pilots normally expect along the route.
 
 Whether flight anxiety affects you once a year or on every trip, AskPilot turns uncertainty into a calming plan: know your turbulence forecast, understand it like a pilot, and travel with greater confidence.
 
-描述覆盖核对：`turbulence forecast`×2、`turbulence`×3、`fear of flying`×1、`pilot`×3、`flight tracker`×1、`nervous flyer`×1、`bumpy`×1、`calm/calming`×2、`jetstream`×1、`flight weather`×1、`travel weather`×1、`flight anxiety`×1、`aircraft`×1、`alerts`×1，均为自然句内分布。正式上架版需在功能范围、免费/Pro 边界和订阅价格确定后补齐功能清单与订阅条款，并删除任何未实现功能表述；不得承诺飞行安全。
+描述覆盖核对：`turbulence forecast`×2、`turbulence`×3、`fear of flying`×1、`pilot`×3、`flight tracker`×1、`nervous flyer`×1、`bumpy`×1、`calm/calming`×2、`jetstream`×1、`flight weather`×1、`travel weather`×1、`flight anxiety`×1、`aircraft`×1，均为自然句内分布（`alerts` 已随提醒功能取消删除）。正式上架版需在功能范围、免费/Pro 边界和订阅价格确定后补齐功能清单与订阅条款，并删除任何未实现功能表述；不得承诺飞行安全。
 
 ### 宣传截图文案（6 张）
 1. Turbulence Forecast for Your Flight
@@ -108,7 +108,7 @@ Whether flight anxiety affects you once a year or on every trip, AskPilot turns 
 
 ## 付费方案（Xin 2026-12-22 定：三档并行）
 Xin 决定给用户三个选择：一次性查、周订阅、年订阅；价格 4.99/6.99/19.99 已于 2026-12-22 由 Xin 确认，不做首年折扣。
-- 免费：首个航班给总体结论（平稳程度、最颠时段），建立信任；详细逐段简报、飞行员式解释、变化提醒、离线查看进付费层。
+- 免费：首个航班给总体结论（平稳程度、最颠时段），建立信任；详细逐段简报、飞行员式解释、航线图、离线查看进付费层。
 - **单次简报 4.99 美元/趟，一次性不续费**：解锁这一趟航班的完整简报。锚点 Turbulence Forecast 单次约 4–5 美元。给只飞一趟、拒绝订阅的人，消除决策摩擦。
 - **周订阅 6.99 美元/周，自动续订**：7 天内无限查，覆盖往返+改签。锚点 Flying Calmly Plus 6.99/月为月付上限、周付 6.99 是 OPC 常规锚点档；相对单次 4.99 只加 2 美元即无限查，引导升级。
 - **年订阅 19.99 美元/年，自动续订，Best Value 默认选中**：约等于 4 次单查或不到 3 周周付；与 Turbli+ 年付同价。给常旅客/重度焦虑用户。
@@ -121,15 +121,15 @@ Xin 决定给用户三个选择：一次性查、周订阅、年订阅；价格 
 - 免费层：首个航班总体结论（平稳程度、最颠时段、数据更新时间）。
 - 付费简报：逐段颠簸时间线（何时颠、持续多久、强度等级）、为什么（急流/对流/山地波等成因）、飞行员通常如何应对、乘客应对建议；飞行员式安抚口吻，模板化生成不耗 token。
 - 航线图：大圆航线 + 颠簸分段着色（承接 radar/flight tracker 词面，描述中只写 route map，不承诺实时追踪）。
-- 保存行程 + 本地提醒：出发前一晚、起飞前 3 小时提醒查看最新简报（承接 Alerts；本地通知，无服务器推送）。
+- 保存行程：行程列表保存，出发前打开 App 刷新查看最新简报（不做 Push/本地提醒，不承接 Alerts 词面）。
 - 离线查看已生成的简报；分享简报卡片。
 - 恐飞知识卡：湍流为什么不危险、怪声解读等静态内容（承接 fear of flying/calm 词面，零成本）。
 - 付费墙三档（单次 4.99/周 6.99/年 19.99）+ 恢复购买；隐私/支持页。
 **不做（v1.1 以后再议）：**
 - 航班号自动识别、实时航班追踪/延误同步（需航班数据接口，可能付费，周期 +5–7 天）。
-- 服务器推送、账号体系、Apple Watch、AI 对话问飞行员（token 成本+合规风险）。
+- Push/本地提醒（2026-12-22 Xin 取消）、服务器推送、账号体系、Apple Watch、AI 对话问飞行员（token 成本+合规风险）。
 - 世界湍流地图时间滑杆、多高度层切换（Jetcalm Pro 功能，非核心场景）。
-**真实性红线：** free/tracker/alerts/radar 表述与实际功能一致；风险等级标注估算与更新时间，不承诺飞行安全。
+**真实性红线：** free/tracker/radar 表述与实际功能一致，不承诺 alerts/reminders；风险等级标注估算与更新时间，不承诺飞行安全。
 
 ## 待定
 - 数据源（Xin 2026-12-22 确认：用免费的）：零数据费分层路线，不接付费 API。美国本土 18 小时内用 NOAA DAFS GTG 官方湍流 EDR（3 km、逐小时、GRIB2 免费下载；原型可经 GribStream 免费层 1,200 credits/天调用，规模化再自建 NOMADS 解析以免额度/付费），临近起飞叠加 GTGN 15 分钟 nowcast；全球或 18 小时外用 NOAA GFS（public domain）/ECMWF Open Data（CC BY 4.0，可商用需署名）的高空风温自算 Ellrod TI 等指数，属估算层；官方警报叠加 NOAA AWC 免费无 key API 的全球 SIGMET、CONUS G-AIRMET 与 PIREP。Open-Meteo 免费 API 仅限非商用，订阅型 App 不能直接用免费层。GTG 历史验证 AUC 约 0.78（对飞机实测 EDR）/0.72（对飞行员报告），只能表达风险等级，不能承诺飞行安全或具体颠簸。

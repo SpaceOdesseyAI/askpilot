@@ -48,7 +48,11 @@ export const consumeSingleCredit = (key) => { const n = Number(uni.getStorageSyn
 export const isTripUnlocked = (key) => isPro() || asArray(uni.getStorageSync(K.unlockedTrips)).includes(key)
 // Free layer: first flight overall conclusion per device
 export const freeConclusionUsed = () => !!uni.getStorageSync(K.freeUsed)
-export const markFreeConclusionUsed = () => uni.setStorageSync(K.freeUsed,1)
+// Store WHICH trip consumed the free conclusion so My Trips can reopen that
+// one (and only that one) without unlocking every saved conclusion.
+export const freeConclusionKey = () => { const v = uni.getStorageSync(K.freeUsed)
+  return typeof v === 'string' && v !== '1' ? v : '' }
+export const markFreeConclusionUsed = (key) => uni.setStorageSync(K.freeUsed, key || 1)
 // Saved trips (with cached briefing for offline)
 export const listTrips = () => asArray(uni.getStorageSync(K.trips))
   .filter(t => t && t.key && t.briefing && t.briefing.overall)

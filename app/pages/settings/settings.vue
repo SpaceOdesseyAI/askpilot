@@ -1,7 +1,6 @@
 <template>
   <view>
     <view class="card">
-      <view class="row" @tap="toggleReminders"><text>Departure Reminders</text><text>{{ remindersOn ? 'On' : 'Off' }} ›</text></view>
       <view class="row" @tap="restore"><text>Restore Purchases</text><text>›</text></view>
       <view class="row" @tap="openUrl(terms)"><text>Terms of Use</text><text>›</text></view>
       <view class="row" @tap="openUrl(privacy)"><text>Privacy Policy</text><text>›</text></view>
@@ -16,23 +15,12 @@
 </template>
 <script>
 import { restoreDetailed } from '../../common/iap.js'
-import { remindersEnabled, enableReminders, disableReminders } from '../../common/reminders.js'
 import { TERMS_URL, PRIVACY_URL, SUPPORT_URL } from '../../common/config.js'
 export default {
-  data() { return { terms:TERMS_URL, privacy:PRIVACY_URL, support:SUPPORT_URL, remindersOn:false } },
-  onShow() { this.remindersOn = remindersEnabled() },
+  data() { return { terms:TERMS_URL, privacy:PRIVACY_URL, support:SUPPORT_URL } },
   methods: {
     openUrl(u) { uni.navigateTo({ url:'/pages/webview/webview?url=' + encodeURIComponent(u),
       fail: () => uni.showToast({ title:'Could not open page', icon:'none' }) }) },
-    async toggleReminders() {
-      if (this.remindersOn) { const r = await disableReminders(); this.remindersOn = false
-        uni.showToast({ title: r.clearFailed ? 'Off, but old reminders may still appear' : 'Reminders off',
-          icon:'none', duration:3000 }); return }
-      const r = await enableReminders(); this.remindersOn = remindersEnabled()
-      if (r.ok) uni.showToast({ title: r.partial ? 'Some reminders could not be scheduled'
-        : (r.scheduled ? 'Reminders on' : 'On — schedules when you unlock an upcoming trip'),
-        icon:'none', duration:3000 })
-    },
     async restore() {
       try { const r = await restoreDetailed()
         uni.showToast({ title: r.owned ? 'Restored' : 'Nothing to restore', icon:'none' }) }

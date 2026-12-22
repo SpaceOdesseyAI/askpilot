@@ -20,8 +20,7 @@
       "delay": 0
     },
     "modules": {
-      "Payment": {},
-      "Push": {}
+      "Payment": {}
     },
     "distribute": {
       "ios": {
@@ -55,9 +54,6 @@
     "sdkConfigs": {
       "payment": {
         "appleiap": {}
-      },
-      "push": {
-        "unipush": {}
       }
     }
   }

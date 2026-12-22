@@ -68,3 +68,16 @@ App: sandbox 3 tiers + consumable repeat/kill-redelivery, paywall-return unlock,
 Scope: Push module in manifest, app/common/reminders.js (evening-before 19:00 + 3h-before, delay-seconds scheduling, clear+reschedule-all cancel semantics, paid-layer gate), trips/settings/paywall/home wiring, tap-to-trip handler.
 Codex findings: 3 High (disable could silently leave notifications if clear fails; partial scheduling failures reported as success; Settings enable bypassed paid-gate messaging), 2 Medium (enable with zero eligible trips reported plain success + permission-prompt copy; home rescheduled before single-credit unlock). All fixed same day: clearFailed surfaced in UI, partial-failure modal/toasts, honest Settings copy (unlocked trips / schedules when unlocked), reschedule moved after credit consumption and added after purchase/restore. Clean: Push module present, delay seconds, past-time filtering, local-only copy.
 Code-level only — real-device list in docs/test-cases.md (permission grant/deny, foreground/background/killed delivery, delete/edit/toggle no duplicates, timezone).
+
+## Superseded 2026-12-22 — reminders removed (Xin decision)
+The reminder implementation/audit sections above are historical and kept as originally written. Later on 2026-12-22 Xin decided to REMOVE Push/local reminders entirely; current-facing docs/store copy/web pages were synced to delete all reminder promises (saved trips remain, subtitle stays "Fear of Flying, Calm & Bumpy"). Do not treat the sections above as current scope.
+
+## 2026-12-22 晚：Push/本地提醒移除 + Codex 全面复审（Xin 要求）
+- 移除：manifest 去 Push 模块与 unipush 配置，删 app/common/reminders.js，App/home/trips/paywall/settings 提醒 UI 与调用全删，商店描述/三页/元数据/测试用例去提醒承诺。副标题 Fear of Flying, Calm & Bumpy 不变。
+- Codex 全审（App+后端）：3 Major / 4 Minor，全部已修：
+  1. Major 中点采样未披露 → estimateNote 明示全程按飞行中点采样。
+  2. Major 锁定行程本地存完整付费 payload → 锁定只存结论，解锁后 ensureFullBriefing 拉全量缓存。
+  3. Major My Trips 绕过免费首查限制 → 记录免费结论所属 trip key，trips/conclusion 双重门控。
+  4. Minor 限流 map 全清 → 过期清理+最旧淘汰；航线图数据校验（坐标/等级）；恢复消耗型文案区分；saveTrip 失败单独提示。
+- 干净项：manifest 仅 Payment、无 Push 残留、canvas 仅航线图页、付费墙文案、后端校验/降级不出假平稳。
+- 待真机：沙盒三档+消耗型重复购/杀 App 重投递、解锁后全量拉取、免费结论门控、付费返回解锁。
