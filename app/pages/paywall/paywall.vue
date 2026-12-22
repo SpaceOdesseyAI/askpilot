@@ -15,7 +15,7 @@
     </view>
     <view class="plan" :class="{sel:selected==='single'}" @tap="selected='single'">
       <view class="planrow"><text class="planname">Single Flight</text><text class="price">{{ prices.single }} once</text></view>
-      <view class="muted">Full briefing for this one trip. One-time payment, no subscription, never renews.</view>
+      <view class="muted">Full briefing for one flight — buy now, use it on any trip, anytime. One-time payment, no subscription, never renews.</view>
     </view>
     <view v-if="error" class="error">{{ error }}</view>
     <view class="btn-primary" :class="{disabled:!ready||busy}" @tap="buy">
@@ -25,7 +25,7 @@
       <text @tap="openUrl(terms)">Terms</text><text> · </text>
       <text @tap="openUrl(privacy)">Privacy</text>
     </view>
-    <view class="muted small">Subscriptions auto-renew until cancelled. Manage or cancel anytime in your App Store account settings; cancel before the renewal date to avoid the next charge. Single Flight is a one-time purchase for one trip and does not renew.</view>
+    <view class="muted small">Subscriptions auto-renew until cancelled. Manage or cancel anytime in your App Store account settings; cancel before the renewal date to avoid the next charge. Single Flight is a one-time purchase for one flight briefing, usable anytime, and does not renew.</view>
   </view>
 </template>
 <script>
@@ -48,7 +48,7 @@ export default {
       this.busy = true; this.error = ''
       try {
         await purchase(this.selected, this.key)
-        uni.showToast({ title:'Unlocked', icon:'success' })
+        uni.showToast({ title:(this.selected==='single'&&!this.key)?'Saved for your next flight':'Unlocked', icon:'success' })
         setTimeout(() => this.back(), 600)
       } catch (e) {
         this.error = (e && e.errMsg && /cancel/i.test(e.errMsg)) ? 'Purchase cancelled.'

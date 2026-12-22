@@ -19,3 +19,6 @@ Manifest Payment module + appleiap config matches code; product IDs match ASC; p
 
 ## Left for real-device (猫哥)
 Sandbox purchase/restore 3 tiers, weekly renewal recovery, canvas taps, local reminders, base smoke + real appid.
+
+
+> 更新 2026-12-22（Xin）：单次档无行程也可购买，先买后用——无 trip key 购买发一个 briefing credit，下次查航班自动抵用；有 trip key 直接解锁该行程。

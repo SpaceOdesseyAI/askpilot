@@ -206,7 +206,8 @@ function finishTransaction(ch, transaction) {
 export function purchase(plan, tripKey) {
   if (purchasePromise) return purchasePromise
   if (!PRODUCT_IDS[plan]) return Promise.reject(new Error('Unknown product.'))
-  if (plan === 'single' && !tripKey) return Promise.reject(new Error('Choose a flight first, then unlock its briefing.'))
+  // Single can be bought without a trip (Xin 2026-12-22): it grants one
+  // briefing credit, auto-applied to the next flight check.
 
   purchasePromise = (async () => {
     const ch = await getChannel()
@@ -230,7 +231,7 @@ export function purchase(plan, tripKey) {
             err.code = parsed.reason
             return reject(err)
           }
-          if (plan === 'single') unlockTrip(tripKey)
+          if (plan === 'single') { if (tripKey) unlockTrip(tripKey); else addSingleCredit() }
           else setPro(true, plan, parsed.ts)
           await finishTransaction(ch, res)
           resolve(res)
