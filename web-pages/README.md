@@ -1,8 +1,9 @@
 # web-pages — 条款 / 隐私 / 支持页
 
-待写并部署，URL 回填 SYNC.md 与商店元数据。
+已写定版（2026-12-22），待 ASO 部署到以下 URL 并验证可达（与 app/common/config.js 一致）：
 
-- Privacy Policy：说明行程数据本地存储、后端仅按航线坐标查询气象数据、无账号、不出售数据。
-- Terms of Use：订阅自动续订/取消、单次购买说明、预报为估算不构成飞行安全保证。
-- Support：联系方式与常见问题。
-- 付费墙与设置页链接必须与部署 URL 一致。
+- `terms.html` → https://ykp.yuchetech.com/askpilot/terms.html
+- `privacy.html` → https://ykp.yuchetech.com/askpilot/privacy.html
+- `support.html` → https://ykp.yuchetech.com/askpilot/support.html
+
+内容口径：无账号、行程本地存储、后端仅收机场代码+出发时间、NOAA GTG/GTGN+GFS+AWC 数据源并标注估算、单次消耗型 $4.99 可重复买、周 $6.99/年 $19.99 自动续订无试用、恢复只恢复订阅、联系邮箱 andytx2192@gmail.com。部署后把 URL 回填 SYNC.md 与 ASC（隐私政策 URL / 支持 URL）。

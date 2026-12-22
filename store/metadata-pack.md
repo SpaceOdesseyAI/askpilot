@@ -16,14 +16,8 @@ flight,tracker,free,fly,nervous,flyer,bumpy,calm,calming,jetstream,anxiety,route
 ## 推广文本（170/170）
 Know your turbulence forecast before you fly. AskPilot calms fear of flying with pilot-style explanations, bumpy alerts, flight weather and travel weather for your route.
 
-## 应用描述（草案，正式版补功能清单与订阅条款）
-Nervous about turbulence on your next flight? AskPilot gives you a clear turbulence forecast for your exact route, so fear of flying does not have to mean flying blind.
-
-Enter your flight to see when the ride is likely to be smooth, when bumpy moments may begin, and how long they may last. AskPilot explains the flight weather and travel weather along your route in plain pilot language, including how jetstream winds can shape the turbulence you feel.
-
-Built for every nervous flyer, AskPilot combines a flight tracker view with timely alerts and calm, pilot-style explanations before departure and during your journey. Understand what the air is doing, why the aircraft moves the way it does, and what pilots normally expect along the route.
-
-Whether flight anxiety affects you once a year or on every trip, AskPilot turns uncertainty into a calming plan: know your turbulence forecast, understand it like a pilot, and travel with greater confidence.
+## 应用描述（定版 2026-12-22）
+见 `store/app-store-description.md`（含功能清单、订阅条款、条款/隐私链接；已删实时追踪类表述，alerts=本地出发提醒，全球航线标注 model estimate）。
 
 ## 宣传截图文案（6 张，画面须与真实功能一致）
 1. Know Before You Fly
