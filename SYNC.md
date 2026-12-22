@@ -9,11 +9,11 @@
 | 分类 | 主 Weather / 副 Travel |
 | Bundle ID | com.yuchetech.askpilot |
 | SKU | askpilot001 |
-| App ID（Apple ID） | 待占位回填 |
-| 单次简报 IAP | askpilot.briefing.single，$4.99，一次性不续费，非消耗型绑定行程 |
-| 周订阅 IAP | askpilot.pro.weekly，$6.99/周，自动续订 |
-| 年订阅 IAP | askpilot.pro.yearly，$19.99/年，自动续订，Best Value 默认选中 |
-| 订阅组 | AskPilot Pro（周/年同一组） |
+| App ID（Apple ID） | 6850532911（ASC 占位完成 2026-12-22，1.0 Prepare for Submission） |
+| 单次简报 IAP | askpilot.briefing.single（Apple ID 6850535785），$4.99，一次性不续费，非消耗型绑定行程，Ready to Submit，175 区 |
+| 周订阅 IAP | askpilot.pro.weekly（Apple ID 6850533875），$6.99/周，自动续订，Ready to Submit，175 区 |
+| 年订阅 IAP | askpilot.pro.yearly（Apple ID 6850534729），$19.99/年，自动续订，Best Value 默认选中，Ready to Submit，175 区 |
+| 订阅组 | AskPilot Pro（组 ID 22738490，周/年同一组） |
 | 试用/首年折扣 | 无 |
 | Family Sharing | 全部关闭 |
 | 免费层 | 首个航班总体结论（整体等级 + 最颠时段）；详细逐段简报/航线图/提醒刷新/离线进付费层；知识卡免费 |

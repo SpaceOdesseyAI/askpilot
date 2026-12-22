@@ -5,7 +5,7 @@
 - App Store Connect 中按索引字段处理：标题、副标题、关键词栏、推广文本、应用描述、宣传截图文案。高热词自然、均匀分布，不在每个字段机械重复，也不堆砌。
 - IAP 显示名不参与搜索索引，不为蹭词改名；用清晰的品牌/套餐名即可。
 - `free`、`flight tracker`、`alerts` 等表述以最终功能为准：没有真实免费功能、航班追踪或提醒功能时，提交前必须删除或替换，不能只为覆盖关键词承诺功能。
-- 分类已定：主分类 Weather，副分类 Travel。数据源、定价/付费墙和开发顺序仍待定；本包不代表已立项开发。
+- 分类已定：主分类 Weather，副分类 Travel。ASC 占位完成（2026-12-22）：App ID 6850532911，Bundle com.yuchetech.askpilot，SKU askpilot001，订阅组 AskPilot Pro（22738490），三档 IAP Ready to Submit（weekly 6850533875 / yearly 6850534729 / single 6850535785），Family Sharing 关闭，175 区。
 
 ## 合并关键词证据与处置（Diandian US，2026-12-22）
 | 关键词 | 热度 | 来源 | 处置 |

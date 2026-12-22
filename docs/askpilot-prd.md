@@ -46,4 +46,4 @@
 - Icon 已定版：Option 05 Plane Over Waves（深海军蓝底、白飞机飞越平顺波浪线，与应用内标志一致）。
 - 原型 7 屏 + 宣传图 6 张见 prototype/。
 - 国际航线数据链路实测三条全 PASS（JFK-LHR / SIN-HND / LAX-SYD，GFS 自算 + 全球 SIGMET，标注模型估算），见 docs/data-chain-test.md。
-- App Store Connect 占位进行中，App ID 待回填（见 SYNC.md）。
+- App Store Connect 占位完成（2026-12-22）：App ID 6850532911，三档 IAP Ready to Submit（见 SYNC.md）。
