@@ -7,6 +7,9 @@
 - PRD、原型（7 屏）、宣传图（6 张）、icon 定版、数据链路实测均已完成。
 - Day-1 已开工（2026-12-22）：backend 本地可运行（Node + Python GRIB worker，JFK-LAX/JFK-LHR/SIN-HND 实测通；**未部署，等猫哥确认部署位置**）；app uni-app 骨架 8 页 + IAP/门控/离线机场库，API_BASE 占位待填。
 
+## 打包提醒
+- 旧 Apple 证书（Development×2、iOS Development、Distribution）已于 2026-12-22 由猫哥吊销删除，关联 provisioning profiles 已失效。打包/上传前必须用新证书重新生成 profiles 再签名，不要再用旧证书。线上已发布 App 与待审提交不受影响。
+
 ## 已定版要点
 - 标题 AskPilot: Turbulence Forecast；副标题 Fear of Flying, Calm & Bumpy
 - 分类：Weather 主 / Travel 副；Bundle ID com.yuchetech.askpilot
