@@ -17,7 +17,7 @@
 ## 目录结构
 - `SYNC.md` — 已定版字段单一事实源（改动先改这里再同步全仓）
 - `docs/` — PRD、数据链路实测报告、真机测试用例
-- `store/` — 商店元数据定版字段、icon/宣传图素材
+- `store/` — 商店元数据定版字段（`metadata-pack.md`）、完整元数据包含点点关键词热度/趋势/竞品覆盖与策略（`metadata-pack-full.md`）、给 ASO 同事的方向说明（`aso-brief.md`，已查数据都在里面，无需重复查）、icon/宣传图素材
 - `prototype/` — Stitch 原型屏、宣传图、设计系统
 - `app/` — uni-app 代码（占位后开工）
 - `backend/` — 数据链路后端服务
