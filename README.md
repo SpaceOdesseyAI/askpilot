@@ -8,7 +8,7 @@
 - Day-1 已开工（2026-12-22）：backend 本地可运行（Node + Python GRIB worker，JFK-LAX/JFK-LHR/SIN-HND 实测通；**未部署，等猫哥确认部署位置**）；app uni-app 骨架 8 页 + IAP/门控/离线机场库，API_BASE 占位待填。
 
 ## 已定版要点
-- 标题 AskPilot: Turbulence Forecast；副标题 Fear of Flying Relief & Alerts
+- 标题 AskPilot: Turbulence Forecast；副标题 Fear of Flying, Calm & Bumpy
 - 分类：Weather 主 / Travel 副；Bundle ID com.yuchetech.askpilot
 - 付费：单次简报 $4.99 一次性 / 周订阅 $6.99 / 年订阅 $19.99（Best Value 默认）
 - Icon：Option 05 Plane Over Waves

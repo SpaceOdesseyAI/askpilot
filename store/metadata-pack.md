@@ -3,8 +3,8 @@
 ## 标题（29/30）
 AskPilot: Turbulence Forecast
 
-## 副标题（30/30）
-Fear of Flying Relief & Alerts
+## 副标题（28/30）
+Fear of Flying, Calm & Bumpy
 
 ## 分类
 - 主分类：Weather

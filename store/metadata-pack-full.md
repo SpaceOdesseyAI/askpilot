@@ -52,10 +52,10 @@ AskPilot: Turbulence Forecast
 
 覆盖：`pilot` 6380、`turbulence forecast` 5719、`turbulence` 5474。AskPilot 与 Dial A Pilot 同属“问/联系飞行员”场景，但不写对方品牌全名，降低商标与 4.1 混淆风险；不用 CalmPilot，因为 `calm` 6657 的搜索意图偏冥想，Flying Calmly 在该词也只排 #242，覆盖较虚。
 
-### 副标题（30/30）
-Fear of Flying Relief & Alerts
+### 副标题（28/30）
+Fear of Flying, Calm & Bumpy
 
-覆盖：`fear of flying` 5161，并承接提醒功能。
+覆盖：`fear of flying` 5161 + `calm` 6657 + `bumpy` 6657（2026-12-22 Xin 定版，取代 Relief & Alerts）。
 
 ### 关键词栏（100/100）
 flight,tracker,free,fly,nervous,flyer,bumpy,calm,calming,jetstream,anxiety,route,wind,aircraft,radar

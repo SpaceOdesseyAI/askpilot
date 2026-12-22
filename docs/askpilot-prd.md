@@ -1,7 +1,7 @@
 # AskPilot PRD v1（2026-12-22）
 
 ## 1. 产品定义
-- 名称：AskPilot: Turbulence Forecast；副标题：Fear of Flying Relief & Alerts
+- 名称：AskPilot: Turbulence Forecast；副标题：Fear of Flying, Calm & Bumpy
 - 分类：Weather 主 / Travel 副；平台：iOS（uni-app），美区优先
 - 一句话：出发前告诉恐飞乘客"这趟航班颠不颠、颠在哪一段、为什么、飞行员会怎么做、我该怎么应对"，用飞行员式简报卖确定性与安抚，不卖数据面板。
 - 核心用户：已订票、临近出发、焦虑升高的恐飞/紧张乘客；次级：常旅客查航线天气。

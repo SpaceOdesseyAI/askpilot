@@ -40,7 +40,7 @@ Diandian US 实查（2026-12-22）：
 
 ## 已定版元数据（请帮忙把关）
 - 标题：AskPilot: Turbulence Forecast（29/30）
-- 副标题：Fear of Flying Relief & Alerts（30/30）
+- 副标题：Fear of Flying, Calm & Bumpy（28/30）
 - 分类：主 Weather、副 Travel
 - 关键词栏（100/100）：flight,tracker,free,fly,nervous,flyer,bumpy,calm,calming,jetstream,anxiety,route,wind,aircraft,radar
 - 推广文本、描述、截图文案已按高热词自然分布排好，完整包另附。

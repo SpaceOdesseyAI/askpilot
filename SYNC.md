@@ -5,7 +5,7 @@
 | 字段 | 定版值 |
 |---|---|
 | App 标题 | AskPilot: Turbulence Forecast |
-| 副标题 | Fear of Flying Relief & Alerts |
+| 副标题 | Fear of Flying, Calm & Bumpy |
 | 分类 | 主 Weather / 副 Travel |
 | Bundle ID | com.yuchetech.askpilot |
 | SKU | askpilot001 |
@@ -24,5 +24,5 @@
 | 表达红线 | 标注数据更新时间与估算性质；不承诺飞行安全；不用精确百分比表述平稳比例 |
 
 
-> 更新 2026-12-22（Xin）：本地提醒已实现（Push 模块，前一晚 19:00 + 起飞前 3 小时，付费层行程；代码级完成，真机待验见 docs/test-cases.md），副标题 Alerts 有真实功能对应。
+> 更新 2026-12-22（Xin）：本地提醒已实现（Push 模块，前一晚 19:00 + 起飞前 3 小时，付费层行程；代码级完成，真机待验见 docs/test-cases.md），副标题已改为 Fear of Flying, Calm & Bumpy（28/30，calm/bumpy 均 6657，Xin 定版）；本地提醒保留。ASC 副标题待同步修改。
 > 更新 2026-12-22（Xin）：单次档无行程也可购买，先买后用——无 trip key 购买发一个 briefing credit，下次查航班自动抵用；有 trip key 直接解锁该行程。
