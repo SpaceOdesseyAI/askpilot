@@ -1,6 +1,7 @@
 // Entitlements + trips + free-first-flight marker (local only, no account).
 const K = { pro:'ap_pro', proExpiry:'ap_pro_expiry', proPlan:'ap_pro_plan',
-  unlockedTrips:'ap_unlocked_trips', freeUsed:'ap_free_conclusion_used', trips:'ap_trips', singleCredits:'ap_single_credits' }
+  unlockedTrips:'ap_unlocked_trips', freeUsed:'ap_free_conclusion_used', trips:'ap_trips', singleCredits:'ap_single_credits',
+  processedTxns:'ap_processed_single_txns' }
 const PERIOD_DAYS = { weekly:7, yearly:365 }
 
 export const isPro = () => {
@@ -31,6 +32,16 @@ export const unlockTrip = (key) => {
   if (!list.includes(key)) { list.push(key); uni.setStorageSync(K.unlockedTrips,list) }
 }
 export const addSingleCredit = () => uni.setStorageSync(K.singleCredits, (Number(uni.getStorageSync(K.singleCredits))||0)+1)
+// Consumable idempotency: a single-briefing transaction grants at most once,
+// whether delivered via purchase callback or redelivered unfinished via
+// Restore (app kill / finish failure). Returns true only on first grant.
+export const grantSingleOnce = (txnId, tripKey) => {
+  const done = uni.getStorageSync(K.processedTxns) || []
+  if (txnId && done.includes(txnId)) return false
+  if (tripKey) unlockTrip(tripKey); else addSingleCredit()
+  if (txnId) { done.push(txnId); uni.setStorageSync(K.processedTxns, done.slice(-200)) }
+  return true
+}
 export const consumeSingleCredit = (key) => { const n = Number(uni.getStorageSync(K.singleCredits))||0
   if (n<=0) return false; uni.setStorageSync(K.singleCredits,n-1); unlockTrip(key); return true }
 export const isTripUnlocked = (key) => isPro() || (uni.getStorageSync(K.unlockedTrips)||[]).includes(key)

@@ -52,7 +52,7 @@ export default {
         setTimeout(() => this.back(), 600)
       } catch (e) {
         this.error = (e && e.errMsg && /cancel/i.test(e.errMsg)) ? 'Purchase cancelled.'
-          : 'Purchase did not complete. You have not been charged for an unfinished purchase; try Restore Purchases if needed.'
+          : 'Purchase could not be confirmed. If Apple charged you, tap Restore Purchases to recover it, or check your App Store purchase history.'
       }
       this.busy = false
     },
@@ -61,7 +61,7 @@ export default {
       try {
         const r = await restoreDetailed()
         if (r.owned) { uni.showToast({ title:'Restored', icon:'success' }); setTimeout(() => this.back(), 600) }
-        else this.error = 'No previous purchase found for this Apple ID.'
+        else this.error = 'No subscription found for this Apple ID. Restore recovers subscriptions only; Single Flight credits are stored on this device.'
       } catch (e) { this.error = 'Restore is unavailable right now. Please retry.' }
       this.busy = false
     }

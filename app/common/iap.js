@@ -1,5 +1,5 @@
 import { PRODUCT_IDS } from './config.js'
-import { addSingleCredit, clearExpiredPro, getProState, isPro, setPro, unlockTrip } from './store.js'
+import { clearExpiredPro, getProState, grantSingleOnce, isPro, setPro } from './store.js'
 
 // Built-in appleiap channel, adapted from TonePurge's audited IAP code
 // (2026-12-16 P0/P1 fixes). Lessons carried over:
@@ -8,8 +8,9 @@ import { addSingleCredit, clearExpiredPro, getProState, isPro, setPro, unlockTri
 // - fail-closed: unknown/mismatched/invalid transactions never grant Pro
 //   and stay unfinished so Restore can retry them
 // - checkout gated on Apple returning ALL localized prices
-// Plans: single-flight non-consumable (unlocks one trip key) +
-// weekly/yearly auto-renewable subscriptions (same group, no trial).
+// Plans: single-flight consumable (one credit: unlocks one trip key, or
+// saved as a credit when bought without a trip; repeatable, not restorable)
+// + weekly/yearly auto-renewable subscriptions (same group, no trial).
 const DAY_MS = 86400000
 const AUTO_RESTORE_INTERVAL_MS = 6 * 60 * 60 * 1000
 const AUTO_RESTORE_KEY = 'ap_last_auto_restore_at'
@@ -120,7 +121,7 @@ function parseTransactionDate(value) {
 }
 
 function expiryFor(plan, transactionTs) {
-  if (plan === 'single') return Infinity // non-consumable, bound to a trip
+  if (plan === 'single') return Infinity // consumable credit, no expiry; excluded from Pro restore
   if (plan === 'yearly') return transactionTs + 365 * DAY_MS
   return transactionTs + 7 * DAY_MS // weekly, no trial
 }
@@ -231,7 +232,7 @@ export function purchase(plan, tripKey) {
             err.code = parsed.reason
             return reject(err)
           }
-          if (plan === 'single') { if (tripKey) unlockTrip(tripKey); else addSingleCredit() }
+          if (plan === 'single') grantSingleOnce(res.transactionIdentifier, tripKey)
           else setPro(true, plan, parsed.ts)
           await finishTransaction(ch, res)
           resolve(res)
@@ -261,9 +262,13 @@ async function restoreOnce() {
   const ownedTransactions = processed.filter(t => t.plan !== 'single' && t.exp > Date.now())
   const best = ownedTransactions.reduce((winner, item) => (!winner || item.exp > winner.exp ? item : winner), null)
 
-  // Consumable single-briefing credits are NOT restored by Apple;
-  // restore only recovers subscriptions. Unused credits live locally.
-  const restoredSingles = []
+  // Consumable credits are not restorable purchases, BUT an unfinished
+  // consumable transaction (app kill / finish failure after payment) is
+  // redelivered here and must grant its credit before being finished —
+  // otherwise the user paid and loses the briefing. grantSingleOnce makes
+  // this idempotent against the original purchase callback.
+  const restoredSingles = processed.filter(t => t.plan === 'single' &&
+    grantSingleOnce(t.transaction.transactionIdentifier, null))
   if (best) {
     setPro(true, best.plan, best.ts)
   } else {

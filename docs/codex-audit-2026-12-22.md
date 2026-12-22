@@ -24,3 +24,21 @@ Sandbox purchase/restore 3 tiers, weekly renewal recovery, canvas taps, local re
 > 更新 2026-12-22（Xin）：单次档无行程也可购买，先买后用——无 trip key 购买发一个 briefing credit，下次查航班自动抵用；有 trip key 直接解锁该行程。
 
 > 更新 2026-12-22：单次档改为消耗型 askpilot.briefing.credit（Apple ID 6850560395），旧非消耗型 askpilot.briefing.single 已删；恢复购买不再发放单次额度（消耗型不可恢复），本报告中涉及旧 ID/恢复单次的结论已被此变更取代。
+
+## Re-audit 2026-12-22 (consumable single tier, after 6ac9bbc)
+Scope: askpilot.briefing.credit consumable, credit purchase without trip, restore no longer grants single credit. Code fed inline to codex-cli as before; findings verified in code before fixing.
+
+### Major — fixed
+1. Restored consumables could be finished without granting credit (app kill after payment → redelivered unfinished via Restore → finished, briefing lost). Restore now grants credit for unprocessed single transactions before finishing.
+2. Duplicate purchase callbacks could grant duplicate credits (no txn-id idempotency). Added processed-transaction ledger (`grantSingleOnce`, capped 200) shared by purchase + restore paths.
+
+### Minor — fixed
+3. Restore empty-result copy implied consumables recoverable → now states Restore recovers subscriptions only, credits live on device.
+4. Purchase error copy falsely claimed "not charged" → neutral wording, directs to Restore / purchase history.
+5. Stale non-consumable comments in iap.js → updated to consumable credit model.
+
+### Verified clean by Codex
+Subscription restore filters expired, retains unexpired local Pro on empty restore; paywall Single Flight copy (one-time, non-renewing, usable anytime) accurate.
+
+### Left for real-device
+Sandbox consumable repeat purchase, kill-app-mid-purchase redelivery, restore with unfinished consumable.
