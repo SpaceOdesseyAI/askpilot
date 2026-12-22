@@ -25,7 +25,7 @@ npm test                          # 冒烟测试
 无密钥：全部数据源为 NOAA 免费接口，无需 API key。`.env.example` 只有端口/路径配置。
 
 ## 需要猫哥确认的部署事项（确认后再部署）
-1. **服务器**：部署在哪台（现有 ykp 服务器还是新机）？需 Node ≥18 + Python3 + eccodes/numpy，磁盘缓存约几百 MB（GRIB 按时次缓存，自动过期清理待加）。
+1. **服务器**：部署在哪台（现有 ykp 服务器还是新机）？需 Node ≥18 + Python3 + eccodes/numpy，磁盘缓存约几百 MB（GRIB 按时次缓存，worker 每轮自动清理 48 小时前文件）。
 2. **域名/路径**：建议 `https://ykp.yuchetech.com/askpilot/api/`（与隐私/支持页同域），或独立子域名；确认后把地址填进 App `common/config.js` 的 `API_BASE`。
 3. **HTTPS**：证书与反向代理（nginx）配置；App 只连 HTTPS。
 4. **进程守护**：pm2/systemd 常驻 + 开机自启 + 日志轮转。

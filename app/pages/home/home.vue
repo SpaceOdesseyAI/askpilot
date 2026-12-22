@@ -8,15 +8,15 @@
     </view>
     <view class="card">
       <view class="label">From</view>
-      <input class="input" v-model="fromQ" placeholder="City or airport code" @input="fromList = search(fromQ)" />
+      <input class="input" v-model="fromQ" placeholder="City or airport code" @input="from = null; fromList = search(fromQ)" />
       <view v-for="a in fromList" :key="'f'+a.iata" class="airport" @tap="pick('from', a)">
         <text class="code">{{ a.iata }}</text><text>{{ a.city }} · {{ a.name }}</text></view>
       <view class="label">To</view>
-      <input class="input" v-model="toQ" placeholder="City or airport code" @input="toList = search(toQ)" />
+      <input class="input" v-model="toQ" placeholder="City or airport code" @input="to = null; toList = search(toQ)" />
       <view v-for="a in toList" :key="'t'+a.iata" class="airport" @tap="pick('to', a)">
         <text class="code">{{ a.iata }}</text><text>{{ a.city }} · {{ a.name }}</text></view>
       <view class="label">Departure date</view>
-      <picker mode="date" :value="date" @change="date = $event.detail.value">
+      <picker mode="date" :value="date" :end="maxDate" @change="date = $event.detail.value">
         <view class="input">{{ date }}</view></picker>
       <view class="label">Departure time</view>
       <picker mode="time" :value="time" @change="time = $event.detail.value">
@@ -33,8 +33,13 @@ import { fetchBriefing, tripKeyOf } from '../../common/api.js'
 import { saveTrip, markFreeConclusionUsed, freeConclusionUsed, isTripUnlocked, consumeSingleCredit } from '../../common/store.js'
 export default {
   data() { const d = new Date(Date.now() + 86400000)
+    const pad = n => String(n).padStart(2,'0')
+    // Local calendar date (toISOString is UTC and can be off by a day)
+    const fmt = x => x.getFullYear() + '-' + pad(x.getMonth()+1) + '-' + pad(x.getDate())
+    // Backend forecast window is +120h; cap the picker at +5 days.
+    const maxDate = fmt(new Date(Date.now() + 5 * 86400000))
     return { fromQ:'', toQ:'', from:null, to:null, fromList:[], toList:[],
-      date: d.toISOString().slice(0,10), time:'09:00', loading:false, error:'' } },
+      date: fmt(d), maxDate, time:'09:00', loading:false, error:'' } },
   methods: {
     search(q) { return searchAirports(q) },
     pick(which, a) {
@@ -42,11 +47,14 @@ export default {
       else { this.to = a; this.toQ = a.iata + ' · ' + a.city; this.toList = [] }
     },
     async check() {
+      if (this.loading) return
       this.error = ''
       if (!this.from || !this.to) { this.error = 'Please choose both airports from the list.'; return }
       if (this.from.iata === this.to.iata) { this.error = 'Departure and arrival airports must differ.'; return }
       const dep = new Date(this.date + 'T' + this.time + ':00')
+      if (isNaN(dep.getTime())) { this.error = 'Please pick a valid departure date and time.'; return }
       if (dep < new Date(Date.now() - 3600000)) { this.error = 'Departure time is in the past.'; return }
+      if (dep > new Date(Date.now() + 120 * 3600000)) { this.error = 'Forecasts open 5 days before departure. Please check back closer to your flight.'; return }
       this.loading = true
       try {
         const briefing = await fetchBriefing(this.from.iata, this.to.iata, dep.toISOString())
@@ -55,12 +63,16 @@ export default {
           departure:dep.toISOString(), briefing, savedAt:Date.now() })
         if (!isTripUnlocked(key)) consumeSingleCredit(key)
         if (freeConclusionUsed() && !isTripUnlocked(key)) {
-          uni.navigateTo({ url:'/pages/paywall/paywall?key=' + key }); return
+          uni.navigateTo({ url:'/pages/paywall/paywall?key=' + encodeURIComponent(key),
+            fail: () => { this.error = 'Could not open the unlock page. Please retry.' } }); return
         }
-        markFreeConclusionUsed()
-        uni.navigateTo({ url:'/pages/conclusion/conclusion?key=' + key })
+        // Only spend the free first conclusion when this flight is not
+        // already unlocked by Pro or a Single Flight credit.
+        if (!isTripUnlocked(key)) markFreeConclusionUsed()
+        uni.navigateTo({ url:'/pages/conclusion/conclusion?key=' + encodeURIComponent(key),
+          fail: () => { this.error = 'Could not open your outlook. Find it under My Trips.' } })
       } catch (e) { this.error = e.message || 'Something went wrong. Please retry.' }
-      this.loading = false
+      finally { this.loading = false }
     }
   }
 }

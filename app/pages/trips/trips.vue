@@ -2,7 +2,7 @@
   <view>
     <view v-if="!trips.length" class="card">
       <view class="h1" style="font-size:20px">No saved trips yet</view>
-      <view class="muted">Check a flight and it will be saved here for offline viewing and reminders.</view>
+      <view class="muted">Check a flight and it will be saved here for offline viewing.</view>
     </view>
     <view class="card pass" v-for="t in trips" :key="t.key" @tap="open(t)">
       <view class="passhead"><text class="code">{{ t.origin }}</text><text class="arrow">→</text>
@@ -22,13 +22,15 @@ export default {
   data() { return { trips: [] } },
   onShow() { this.trips = listTrips() },
   methods: {
-    open(t) { uni.navigateTo({ url:'/pages/conclusion/conclusion?key=' + t.key }) },
-    remove(t) { removeTrip(t.key); this.trips = listTrips() },
+    open(t) { uni.navigateTo({ url:'/pages/conclusion/conclusion?key=' + encodeURIComponent(t.key),
+      fail: () => uni.showToast({ title:'Could not open trip', icon:'none' }) }) },
+    remove(t) { uni.showModal({ title:'Delete this trip?', content:'The saved briefing will be removed from this device.',
+      success: (r) => { if (r.confirm) { removeTrip(t.key); this.trips = listTrips() } } }) },
     remind(t) {
-      // Local reminder via system calendar-style prompt is device-specific;
-      // Day-1: request notification permission path placeholder with feedback.
-      uni.showModal({ title:'Reminders', showCancel:false,
-        content:'We will remind you the evening before and 3 hours before departure. (Notification scheduling is wired during real-device testing.)' })
+      // TODO(real-device): local notification scheduling not implemented yet
+      // (needs Push module decision). Copy must stay honest until it ships.
+      uni.showModal({ title:'Reminders coming soon', showCancel:false,
+        content:'Departure reminders are not available yet. Your trip stays saved here — check back before you fly for the latest outlook.' })
     }
   }
 }

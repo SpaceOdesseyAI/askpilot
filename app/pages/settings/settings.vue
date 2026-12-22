@@ -11,17 +11,16 @@
       <view class="muted">US flights use NOAA official turbulence guidance; other routes use a model estimate from global weather data, always labelled. Official aviation advisories are overlaid. A forecast is guidance, not a guarantee, and never a promise about flight safety.</view>
       <view class="muted" style="margin-top:8px">Version 1.0.0</view>
     </view>
-    <web-view v-if="url" :src="url"></web-view>
   </view>
 </template>
 <script>
 import { restoreDetailed } from '../../common/iap.js'
 import { TERMS_URL, PRIVACY_URL, SUPPORT_URL } from '../../common/config.js'
 export default {
-  data() { return { terms:TERMS_URL, privacy:PRIVACY_URL, support:SUPPORT_URL, url:'' } },
-  onLoad(q) { if (q.url) this.url = decodeURIComponent(q.url) },
+  data() { return { terms:TERMS_URL, privacy:PRIVACY_URL, support:SUPPORT_URL } },
   methods: {
-    openUrl(u) { this.url = u },
+    openUrl(u) { uni.navigateTo({ url:'/pages/webview/webview?url=' + encodeURIComponent(u),
+      fail: () => uni.showToast({ title:'Could not open page', icon:'none' }) }) },
     async restore() {
       try { const r = await restoreDetailed()
         uni.showToast({ title: r.owned ? 'Restored' : 'Nothing to restore', icon:'none' }) }

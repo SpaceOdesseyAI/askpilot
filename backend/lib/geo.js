@@ -20,9 +20,21 @@ function slerp(a, b, f) {
            lon: Math.atan2(y, x) * 180 / Math.PI }
 }
 // Ray-casting point-in-polygon; coords: [{lat,lon}] or [[lon,lat]]
+// Longitudes unwrapped sequentially so dateline-crossing polygons
+// (Pacific FIRs) test correctly instead of spanning the whole map.
 function pointInPolygon(pt, coords) {
   let inside = false
-  const pts = coords.map(c => Array.isArray(c) ? { lon: c[0], lat: c[1] } : c)
+  const pts = coords.map(c => Array.isArray(c) ? { lon: c[0], lat: c[1] } : { lon: c.lon, lat: c.lat })
+    .filter(p => Number.isFinite(p.lon) && Number.isFinite(p.lat))
+  if (pts.length < 3) return false
+  for (let i = 1; i < pts.length; i++) {
+    while (pts[i].lon - pts[i - 1].lon > 180) pts[i].lon -= 360
+    while (pts[i].lon - pts[i - 1].lon < -180) pts[i].lon += 360
+  }
+  let px = pt.lon
+  while (px - pts[0].lon > 180) px -= 360
+  while (px - pts[0].lon < -180) px += 360
+  pt = { lat: pt.lat, lon: px }
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
     const xi = pts[i].lon, yi = pts[i].lat, xj = pts[j].lon, yj = pts[j].lat
     if (((yi > pt.lat) !== (yj > pt.lat)) &&

@@ -13,8 +13,8 @@
     </view>
     <view class="card" v-else>
       <view class="h1" style="font-size:20px">Want the full pilot briefing?</view>
-      <view class="muted">Segment-by-segment timeline, why it may bump, what pilots do, reminders and offline access.</view>
-      <view class="btn-primary" style="margin-top:14px" @tap="go('/pages/paywall/paywall?key=' + key)">Unlock Briefing</view>
+      <view class="muted">Segment-by-segment timeline, why it may bump, what pilots do, route map and offline access.</view>
+      <view class="btn-primary" style="margin-top:14px" @tap="go('/pages/paywall/paywall')">Unlock Briefing</view>
     </view>
     <view class="card"><view class="btn-ghost" @tap="share">Share Outlook</view></view>
   </view>
@@ -23,19 +23,24 @@
 <script>
 import { listTrips, isTripUnlocked } from '../../common/store.js'
 export default {
-  data() { return { trip:null, key:'' } },
+  data() { return { trip:null, key:'', unlocked:false } },
   computed: {
     b() { return this.trip.briefing },
-    unlocked() { return isTripUnlocked(this.key) },
     levelLabel() { return { smooth:'Mostly Smooth', light:'Light Bumpiness Possible', moderate:'A Bumpier Stretch Expected' }[this.b.overall.level] },
     windowText() { const w = this.b.overall.bumpiestWindow
       return Math.round(w.fromMinute/6)/10 + '–' + Math.round(w.toMinute/6)/10 + ' hours into the flight' },
     updatedText() { return new Date(this.b.updatedAt).toLocaleString() }
   },
-  onLoad(q) { this.key = q.key; this.trip = listTrips().find(t => t.key === q.key) || null },
-  onShow() { if (this.key) this.trip = listTrips().find(t => t.key === this.key) || this.trip },
+  onLoad(q) { this.key = q.key || ''; this.refresh() },
+  // Entitlement lives in storage (not reactive): refresh on every show so
+  // returning from the paywall reflects a just-completed purchase.
+  onShow() { this.refresh() },
   methods: {
-    go(p) { uni.navigateTo({ url: p + '?key=' + this.key }) },
+    refresh() { if (!this.key) return
+      this.trip = listTrips().find(t => t.key === this.key) || this.trip
+      this.unlocked = isTripUnlocked(this.key) },
+    go(p) { uni.navigateTo({ url: p + '?key=' + encodeURIComponent(this.key),
+      fail: () => uni.showToast({ title:'Could not open page', icon:'none' }) }) },
     share() { uni.shareWithSystem({ type:'text',
       summary: this.b.route + ': ' + this.b.overall.conclusion + ' — via AskPilot',
       fail: () => uni.showToast({ title:'Sharing unavailable', icon:'none' }) }) }

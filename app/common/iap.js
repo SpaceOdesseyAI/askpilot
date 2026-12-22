@@ -79,6 +79,7 @@ export async function loadProducts() {
       finish({ prices, ready: false, missing: Object.keys(PRODUCT_IDS).filter(k => prices[k] === '—') })
     }, 5000)
 
+    try {
     ch.requestProduct(Object.values(PRODUCT_IDS), (res) => {
       ;(res || []).forEach(p => {
         const key = Object.keys(PRODUCT_IDS).find(k => PRODUCT_IDS[k] === p.productid)
@@ -93,6 +94,7 @@ export async function loadProducts() {
       })))
       finish({ prices, ready: missing.length === 0, missing })
     }, () => finish({ prices, ready: false, missing: Object.keys(PRODUCT_IDS) }))
+    } catch (e) { finish({ prices, ready: false, missing: Object.keys(PRODUCT_IDS) }) }
   })
 }
 
@@ -224,18 +226,22 @@ export function purchase(plan, tripKey) {
           manualFinishTransaction: true
         },
         success: async (res) => {
-          const parsed = validateTransaction(res, plan, false)
-          if (!parsed.valid) {
-            // Fail closed and do not finish: the unfinished transaction can
-            // be retried through Restore Purchases after the cause is fixed.
-            const err = new Error('Purchase verification failed. Please use Restore Purchases.')
-            err.code = parsed.reason
-            return reject(err)
-          }
-          if (plan === 'single') grantSingleOnce(res.transactionIdentifier, tripKey)
-          else setPro(true, plan, parsed.ts)
-          await finishTransaction(ch, res)
-          resolve(res)
+          // Any throw here must reject the outer promise, otherwise the
+          // paywall stays busy forever on an unhandled rejection.
+          try {
+            const parsed = validateTransaction(res, plan, false)
+            if (!parsed.valid) {
+              // Fail closed and do not finish: the unfinished transaction can
+              // be retried through Restore Purchases after the cause is fixed.
+              const err = new Error('Purchase verification failed. Please use Restore Purchases.')
+              err.code = parsed.reason
+              return reject(err)
+            }
+            if (plan === 'single') grantSingleOnce(res.transactionIdentifier, tripKey)
+            else setPro(true, plan, parsed.ts)
+            await finishTransaction(ch, res)
+            resolve(res)
+          } catch (e) { reject(e) }
         },
         fail: (err) => reject(err)
       })

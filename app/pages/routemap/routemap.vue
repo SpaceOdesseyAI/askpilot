@@ -19,12 +19,20 @@
 <script>
 import { listTrips, isTripUnlocked } from '../../common/store.js'
 export default {
-  data() { return { trip:null, key:'' } },
-  computed: { b() { return this.trip.briefing }, unlocked() { return isTripUnlocked(this.key) } },
-  onLoad(q) { this.key = q.key; this.trip = listTrips().find(t => t.key === q.key) || null },
+  data() { return { trip:null, key:'', unlocked:false } },
+  computed: { b() { return this.trip.briefing } },
+  onLoad(q) { this.key = q.key || ''; this.refresh() },
   onReady() { if (this.trip && this.unlocked) this.draw() },
+  // Returning from the paywall after unlocking: refresh entitlement and
+  // draw (canvas was not mounted while locked).
+  onShow() { const was = this.unlocked; this.refresh()
+    if (this.trip && this.unlocked && !was) this.$nextTick(() => this.draw()) },
   methods: {
-    goPaywall() { uni.navigateTo({ url:'/pages/paywall/paywall?key=' + this.key }) },
+    refresh() { if (!this.key) return
+      this.trip = listTrips().find(t => t.key === this.key) || this.trip
+      this.unlocked = isTripUnlocked(this.key) },
+    goPaywall() { uni.navigateTo({ url:'/pages/paywall/paywall?key=' + encodeURIComponent(this.key),
+      fail: () => uni.showToast({ title:'Could not open page', icon:'none' }) }) },
     draw() {
       const ctx = uni.createCanvasContext('routeCanvas', this)
       const W = 320, H = 220, pad = 26

@@ -42,3 +42,24 @@ Subscription restore filters expired, retains unexpired local Pro on empty resto
 
 ### Left for real-device
 Sandbox consumable repeat purchase, kill-app-mid-purchase redelivery, restore with unfinished consumable.
+
+## Full audit 2026-12-22 (Xin request, app + backend)
+Method: codex-cli 0.164, full code inline, two passes (app / backend); every finding verified in code before fixing. Codex: app 8 Major/7 Minor, backend 17 Major/8 Minor; verification found 6 more Majors Codex missed (2 app, 4 backend). All clear defects fixed same day; JS/Vue syntax + offline backend unit/HTTP tests pass. Smoke test needs eccodes+network (deployment machine).
+
+### App — fixed
+- Trip key corrupted to paywall from conclusion/briefing (double ?key=) → Single purchase unlocked wrong key; all nav keys encodeURIComponent.
+- Paywall Terms/Privacy links navigateTo a tabBar page (always fails) → new pages/webview page, fail callbacks.
+- Stale locked state after paywall return (non-reactive computed) → onShow refresh on conclusion/briefing/routemap.
+- Reminder copy promised unscheduled notifications → honest "coming soon" copy, removed from paywall features. DECISION PENDING (Xin): implement local notifications (Push module + base validation) or ship without and sync subtitle "…& Alerts"/SYNC/store copy.
+- Default date UTC off-by-one; api encoding; navigateTo fail callbacks; paywall/iap throw guards; store shape guards + trips cap 30; purchase-callback hang; busy finally; briefing shape validation; home loading/double-tap, free-slot burn when unlocked, stale airport selection, delete confirm; date picker capped +5d (backend window), unknown-segment styling.
+- Accepted/known: uni appid placeholder (猫哥 packaging), privacyDescription empty is correct as coded (no NS* APIs; confirm base Info.plist has no unused modules), client-side entitlement/expiry + restore-retains-Pro (prior accepted limitation).
+
+### Backend — fixed
+- GTG byte-range unverified (200 = 164MB download) → require 206+Content-Range, size caps; missing GTG EDR fabricated smooth → per-sample GFS fallback; polar/missing TI fabricated smooth → level "unknown", all-unknown 503.
+- Cache key truncated departure to hour (wrong segment times); GFS cycle from valid time made >36h departures always 503; naive timestamps server-tz shifted → rejected, strict ISO+tz, window -6h…+120h.
+- Advisory validity/altitude filtering; dateline polygon; atomic GRIB/AWC cache writes + magic check; 48h cache cleanup; briefing cache cap+coalescing; rate limit 60/min/IP + 6 concurrent; AWC shape/size/corrupt-cache handling; worker budget vs Node kill; worker output validation (40 samples, ranges); grid-dim guard; CORS/405/generic 500.
+- Not-a-bug: prototype lookup (uppercased input; hardened anyway), GFS hourly rounding, ASKPILOT_CACHE env path. Accepted: climb/descent segments use cruise data — copy qualification/product decision pending.
+- Verified clean: execFile no shell injection, fixed upstream URLs (no SSRF), no secrets, estimate labelling, all-fail 503.
+
+### Left for real-device / deployment
+App: sandbox 3 tiers + consumable repeat/kill-redelivery, paywall-return unlock, Single from conclusion, Terms/Privacy webview, canvas after unlock, renewal timing, txn-date tz, base smoke + Info.plist, tabBar icons. Backend: AWC field names/units on live payload, NOMADS 206 format, GFS grid dims, proxy rate-limit/TRUST_PROXY, eccodes smoke + real JFK-LAX/SIN-NRT briefings.

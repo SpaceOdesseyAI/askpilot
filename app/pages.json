@@ -53,6 +53,12 @@
       "style": {
         "navigationBarTitleText": "Settings"
       }
+    },
+    {
+      "path": "pages/webview/webview",
+      "style": {
+        "navigationBarTitleText": "AskPilot"
+      }
     }
   ],
   "tabBar": {

@@ -3,7 +3,7 @@
     <view class="close" @tap="back">✕</view>
     <image class="logo" src="/static/icon-1024.png" mode="aspectFit" />
     <view class="h1">Fly calmer, with a pilot-style briefing</view>
-    <view class="muted">Segment timeline · why it bumps · what pilots do · route map · reminders · offline</view>
+    <view class="muted">Segment timeline · why it bumps · what pilots do · route map · offline</view>
     <view class="plan" :class="{sel:selected==='yearly'}" @tap="selected='yearly'">
       <view class="tag">BEST VALUE</view>
       <view class="planrow"><text class="planname">Yearly</text><text class="price">{{ prices.yearly }}/year</text></view>
@@ -36,13 +36,20 @@ export default {
     ready:false, busy:false, error:'', key:'', terms:TERMS_URL, privacy:PRIVACY_URL } },
   async onLoad(q) {
     this.key = q.key || ''
-    const r = await loadProducts()
-    this.prices = r.prices; this.ready = r.ready
-    if (!r.ready) this.error = 'Prices could not be loaded from the App Store. Check your connection and reopen this page.'
+    try {
+      const r = await loadProducts()
+      this.prices = r.prices; this.ready = r.ready
+      if (!r.ready) this.error = 'Prices could not be loaded from the App Store. Check your connection and reopen this page.'
+    } catch (e) {
+      this.ready = false
+      this.error = 'Prices could not be loaded from the App Store. Check your connection and reopen this page.'
+    }
   },
   methods: {
     back() { uni.navigateBack({ fail: () => uni.switchTab({ url:'/pages/home/home' }) }) },
-    openUrl(u) { uni.navigateTo({ url:'/pages/settings/settings?url=' + encodeURIComponent(u) }) },
+    // Settings is a tabBar page (navigateTo to it fails); use the webview page.
+    openUrl(u) { uni.navigateTo({ url:'/pages/webview/webview?url=' + encodeURIComponent(u),
+      fail: () => { this.error = 'Could not open the page. Please retry.' } }) },
     async buy() {
       if (!this.ready || this.busy) return
       this.busy = true; this.error = ''
@@ -53,8 +60,7 @@ export default {
       } catch (e) {
         this.error = (e && e.errMsg && /cancel/i.test(e.errMsg)) ? 'Purchase cancelled.'
           : 'Purchase could not be confirmed. If Apple charged you, tap Restore Purchases to recover it, or check your App Store purchase history.'
-      }
-      this.busy = false
+      } finally { this.busy = false }
     },
     async restore() {
       this.busy = true; this.error = ''
@@ -63,7 +69,7 @@ export default {
         if (r.owned) { uni.showToast({ title:'Restored', icon:'success' }); setTimeout(() => this.back(), 600) }
         else this.error = 'No subscription found for this Apple ID. Restore recovers subscriptions only; Single Flight credits are stored on this device.'
       } catch (e) { this.error = 'Restore is unavailable right now. Please retry.' }
-      this.busy = false
+      finally { this.busy = false }
     }
   }
 }

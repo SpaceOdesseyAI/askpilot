@@ -27,8 +27,9 @@ export const clearExpiredPro = () => {
   setPro(false); return true
 }
 // Single-flight purchase unlocks one trip key (ORIGIN-DEST-YYYY-MM-DD)
+const asArray = (v) => Array.isArray(v) ? v : []
 export const unlockTrip = (key) => {
-  const list = uni.getStorageSync(K.unlockedTrips) || []
+  const list = asArray(uni.getStorageSync(K.unlockedTrips))
   if (!list.includes(key)) { list.push(key); uni.setStorageSync(K.unlockedTrips,list) }
 }
 export const addSingleCredit = () => uni.setStorageSync(K.singleCredits, (Number(uni.getStorageSync(K.singleCredits))||0)+1)
@@ -36,7 +37,7 @@ export const addSingleCredit = () => uni.setStorageSync(K.singleCredits, (Number
 // whether delivered via purchase callback or redelivered unfinished via
 // Restore (app kill / finish failure). Returns true only on first grant.
 export const grantSingleOnce = (txnId, tripKey) => {
-  const done = uni.getStorageSync(K.processedTxns) || []
+  const done = asArray(uni.getStorageSync(K.processedTxns))
   if (txnId && done.includes(txnId)) return false
   if (tripKey) unlockTrip(tripKey); else addSingleCredit()
   if (txnId) { done.push(txnId); uni.setStorageSync(K.processedTxns, done.slice(-200)) }
@@ -44,14 +45,17 @@ export const grantSingleOnce = (txnId, tripKey) => {
 }
 export const consumeSingleCredit = (key) => { const n = Number(uni.getStorageSync(K.singleCredits))||0
   if (n<=0) return false; uni.setStorageSync(K.singleCredits,n-1); unlockTrip(key); return true }
-export const isTripUnlocked = (key) => isPro() || (uni.getStorageSync(K.unlockedTrips)||[]).includes(key)
+export const isTripUnlocked = (key) => isPro() || asArray(uni.getStorageSync(K.unlockedTrips)).includes(key)
 // Free layer: first flight overall conclusion per device
 export const freeConclusionUsed = () => !!uni.getStorageSync(K.freeUsed)
 export const markFreeConclusionUsed = () => uni.setStorageSync(K.freeUsed,1)
 // Saved trips (with cached briefing for offline)
-export const listTrips = () => uni.getStorageSync(K.trips) || []
+export const listTrips = () => asArray(uni.getStorageSync(K.trips))
+  .filter(t => t && t.key && t.briefing && t.briefing.overall)
 export const saveTrip = (trip) => {
   const trips = listTrips().filter(t => t.key !== trip.key)
-  trips.unshift(trip); uni.setStorageSync(K.trips, trips)
+  trips.unshift(trip)
+  // Cap saved briefings so storage quota cannot silently break saves.
+  uni.setStorageSync(K.trips, trips.slice(0, 30))
 }
 export const removeTrip = (key) => uni.setStorageSync(K.trips, listTrips().filter(t => t.key !== key))
