@@ -17,7 +17,8 @@
 | 试用/首年折扣 | 无 |
 | Family Sharing | 全部关闭 |
 | 免费层 | 首个航班总体结论（整体等级 + 最颠时段）；详细逐段简报/航线图/离线进付费层；知识卡免费 |
-| Icon | Option 05 Plane Over Waves（深海军蓝底、白飞机飞越平顺波浪线） |
+| Icon | Option 05 Plane Over Waves（深海军蓝底、白飞机飞越平顺波浪线）忠实高清版，Xin 2026-12-22 已确认定版；文件 `store/assets/icons/`（含全尺寸）+ `app/static/`，旧偏离版已删除 |
+| 宣传图 | 6 张 1290×2796，Xin 2026-12-22 已确认定版；文件 `store/assets/promo/`，旧版已删除 |
 | 关键词栏 | flight,tracker,free,fly,nervous,flyer,bumpy,calm,calming,jetstream,anxiety,route,wind,aircraft,radar |
 | 数据源 | 全免费：美国本土 NOAA GTG（≤18h）+ GTGN 临飞叠加；全球 GFS 自算指数（标注估算）；AWC SIGMET/G-AIRMET/PIREP 警报叠加；禁用 Open-Meteo 免费层 |
 | MVP 范围 | 机场+时间输入、免费结论、付费逐段简报、航线图、保存行程、离线/分享、恐飞知识卡、付费墙三档；不做航班号识别/实时追踪/Push 与本地提醒/服务器推送/账号/AI 对话 |
