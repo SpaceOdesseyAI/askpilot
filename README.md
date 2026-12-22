@@ -1,0 +1,24 @@
+# AskPilot: Turbulence Forecast
+
+出发前告诉恐飞乘客"这趟航班颠不颠、颠在哪一段、为什么、飞行员会怎么做、我该怎么应对"的 iOS App（uni-app）。免费首个航班总体结论，付费解锁逐段飞行员式简报 + 航线图 + 出发前提醒；覆盖美国本土与国际航班。
+
+## 状态
+- App Store Connect 占位进行中，App ID 待回填（见 SYNC.md）。
+- PRD、原型（7 屏）、宣传图（6 张）、icon 定版、数据链路实测均已完成。
+- uni-app 代码与后端在占位 ID 回填后开工。
+
+## 已定版要点
+- 标题 AskPilot: Turbulence Forecast；副标题 Fear of Flying Relief & Alerts
+- 分类：Weather 主 / Travel 副；Bundle ID com.yuchetech.askpilot
+- 付费：单次简报 $4.99 一次性 / 周订阅 $6.99 / 年订阅 $19.99（Best Value 默认）
+- Icon：Option 05 Plane Over Waves
+- 数据：全免费分层（NOAA GTG/GTGN 美国本土，GFS 自算 + 全球 SIGMET 国际航线），标注估算，不承诺飞行安全
+
+## 目录结构
+- `SYNC.md` — 已定版字段单一事实源（改动先改这里再同步全仓）
+- `docs/` — PRD、数据链路实测报告、真机测试用例
+- `store/` — 商店元数据定版字段、icon/宣传图素材
+- `prototype/` — Stitch 原型屏、宣传图、设计系统
+- `app/` — uni-app 代码（占位后开工）
+- `backend/` — 数据链路后端服务
+- `web-pages/` — 条款/隐私/支持页
