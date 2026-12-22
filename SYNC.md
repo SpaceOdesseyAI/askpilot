@@ -1,0 +1,24 @@
+# SYNC — AskPilot 已定版字段（单一事实源）
+
+确认事实变更时先改本文件，再同步全仓当前面向文件。
+
+| 字段 | 定版值 |
+|---|---|
+| App 标题 | AskPilot: Turbulence Forecast |
+| 副标题 | Fear of Flying Relief & Alerts |
+| 分类 | 主 Weather / 副 Travel |
+| Bundle ID | com.yuchetech.askpilot |
+| SKU | askpilot001 |
+| App ID（Apple ID） | 待占位回填 |
+| 单次简报 IAP | askpilot.briefing.single，$4.99，一次性不续费，非消耗型绑定行程 |
+| 周订阅 IAP | askpilot.pro.weekly，$6.99/周，自动续订 |
+| 年订阅 IAP | askpilot.pro.yearly，$19.99/年，自动续订，Best Value 默认选中 |
+| 订阅组 | AskPilot Pro（周/年同一组） |
+| 试用/首年折扣 | 无 |
+| Family Sharing | 全部关闭 |
+| 免费层 | 首个航班总体结论（整体等级 + 最颠时段）；详细逐段简报/航线图/提醒刷新/离线进付费层；知识卡免费 |
+| Icon | Option 05 Plane Over Waves（深海军蓝底、白飞机飞越平顺波浪线） |
+| 关键词栏 | flight,tracker,free,fly,nervous,flyer,bumpy,calm,calming,jetstream,anxiety,route,wind,aircraft,radar |
+| 数据源 | 全免费：美国本土 NOAA GTG（≤18h）+ GTGN 临飞叠加；全球 GFS 自算指数（标注估算）；AWC SIGMET/G-AIRMET/PIREP 警报叠加；禁用 Open-Meteo 免费层 |
+| MVP 范围 | 机场+时间输入、免费结论、付费逐段简报、航线图、保存行程+本地提醒、离线/分享、恐飞知识卡、付费墙三档；不做航班号识别/实时追踪/服务器推送/账号/AI 对话 |
+| 表达红线 | 标注数据更新时间与估算性质；不承诺飞行安全；不用精确百分比表述平稳比例 |
