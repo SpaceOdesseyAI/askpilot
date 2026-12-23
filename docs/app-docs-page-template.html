@@ -1,0 +1,427 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MerryCard iOS 签名与自定义基座 · APP制作</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#16181d;--muted:#6b7280;--line:#e5e7eb;--accent:#c8102e;--code:#f3f4f6;--side:#ffffff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif;line-height:1.68;font-size:15px}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:282px;flex:0 0 282px;background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 14px 28px}
+.brand{display:block;text-decoration:none;color:#111;font-weight:800;letter-spacing:.4px;font-size:16px;padding:0 8px 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand span{color:var(--accent)}.brand small{display:block;font-weight:400;letter-spacing:0;color:var(--muted);font-size:11px;margin-top:3px}
+.nav-group{margin-top:16px}
+.nav-title{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#9aa1ad;padding:0 8px;margin-bottom:6px}
+.nav-item{display:block;text-decoration:none;color:#374151;font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;border-left:3px solid transparent;margin-bottom:2px}
+.nav-item:hover{background:#f7f7f9;color:#111}
+.nav-item.active{background:#fff1f3;color:#a50d25;font-weight:700;border-left-color:var(--accent)}
+.main{flex:1;min-width:0;padding:28px 36px 64px}
+.main-inner{max-width:940px;margin:0 auto}
+.meta{color:var(--muted);font-size:12px;margin-bottom:12px}
+article.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(16,24,40,.04);padding:28px 32px 36px}
+article h1{font-size:26px;line-height:1.3;margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+article h2{font-size:20px;margin:28px 0 10px;padding-top:4px}article h3{font-size:16px;margin:20px 0 8px}article h4{font-size:15px;margin:16px 0 6px}
+article p{margin:9px 0}article ul,article ol{padding-left:22px;margin:8px 0}article li{margin:4px 0}
+article a{color:#a50d25;word-break:break-word}
+article code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:var(--code);padding:2px 5px;border-radius:5px}
+article pre{background:#111418;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto;font-size:13px;line-height:1.55}
+article pre code{background:transparent;padding:0;color:inherit;font-size:13px}
+article blockquote{margin:12px 0;padding:6px 14px;border-left:3px solid #f0b4be;background:#fff8f9;color:#4b5563}
+article table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px;display:block;overflow-x:auto}
+article th,article td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}article th{background:#f9fafb}
+article img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0;display:block}
+footer{margin-top:18px;color:#9aa1ad;font-size:12px;text-align:center}
+@media(max-width:860px){
+  .shell{display:block}
+  .sidebar{position:static;width:auto;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line);padding:14px 12px}
+  .brand{padding-bottom:8px;margin-bottom:8px}
+  .nav-group{margin-top:8px}
+  .nav-items{display:flex;flex-wrap:wrap;gap:4px}
+  .nav-item{font-size:12px;padding:5px 8px;border-left:0;border:1px solid var(--line);margin:0}
+  .nav-item.active{border-color:#f0b4be}
+  .main{padding:18px 12px 44px}
+  article.card{padding:20px 16px 26px}
+}
+
+/* --- markdown theme (okaidia + teal headings) --- */
+article{font-size:16px;line-height:1.8}
+article h1,article h2,article h3,article h4,article h5,article h6{color:#009688!important;font-weight:700;font-style:normal;padding:.5em 1em!important;margin:1.5em 5px!important;background:none;-webkit-text-fill-color:currentColor;-webkit-background-clip:border-box;background-clip:border-box;border-image:none;border-left:0;border-radius:0}
+article h1{text-align:center!important;font-size:24px!important;border-bottom:1px solid #ddd!important}
+article h2{font-size:20px!important;border-bottom:1px solid #eee!important;scroll-margin-top:16px}
+article h3{font-size:18px;scroll-margin-top:16px}
+article h4{font-size:16px}
+article h5{font-size:15px}
+article h6{font-size:14px}
+article h2 .anchor{float:right;font-size:14px;font-weight:400;color:#009688;text-decoration:none;margin-left:10px;opacity:0;transition:opacity .15s}
+article h2:hover .anchor{opacity:1}
+article strong,article b{color:#ff716d}
+article em,article i{color:#009688}
+article hr{border:1px solid #BF360C;margin:1.5em auto}
+article p{margin:1.5em 5px!important}
+article a{color:#00a1d6!important;font-weight:600!important;text-decoration:underline;text-decoration-color:#9bd8ef;text-underline-offset:2px}
+article a:hover{color:#009688!important}
+article ul{list-style-type:circle}
+article ul,article ol{padding-left:15px;margin:10px 5px}
+article li{margin:10px}
+article li p{margin:10px 0!important}
+article ul ul,article ul ol,article ol ul,article ol ol{margin:0;padding-left:10px}
+article blockquote{border-left:2px solid #009688;padding:0 10px;color:#777;background:none;border-radius:0;margin:10px 5px 10px 1em}
+article blockquote p{margin:10px 0!important}
+article pre,article code{font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;line-height:1.5;background:#272822;color:#f8f8f2}
+article code{font-size:14px;padding:3px;margin:auto 5px;border:0;border-radius:2px;white-space:pre-wrap;display:inline}
+article pre{font-size:15px;line-height:1.4;display:block;padding:1em;margin:.5em 0;overflow:auto;border:0;border-radius:.3em;box-shadow:none;text-shadow:0 1px rgba(0,0,0,.3)}
+article pre code{font-size:15px;line-height:1.5;background:#272822;padding:1px;margin:0;border:0;border-radius:3px;white-space:pre;overflow:auto;display:block!important;text-shadow:inherit}
+article pre::-webkit-scrollbar{height:8px}
+article pre::-webkit-scrollbar-thumb{background:#4a4b55;border-radius:8px}
+article table{padding:0;border-collapse:collapse;border-spacing:0;font-size:16px;border:0;margin:10px 5px;width:auto;max-width:100%;display:block;overflow-x:auto}
+article table tr{border:0;border-top:1px solid #CCC;background-color:#fff;margin:0;padding:0}
+article table tr:nth-child(2n){background-color:#F8F8F8}
+article table th,article table td{font-size:16px;border:1px solid #CCC;margin:0;padding:5px 10px;text-align:left;vertical-align:top}
+article table tr th{font-weight:bold;color:#eee;border:1px solid #009688;background:#009688}
+article img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0;display:block}
+.page-toc{margin-top:16px;padding:12px 8px 0;border-top:1px solid var(--line)}
+.page-toc .toc-title{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#009688;margin-bottom:7px;padding:0 2px;display:flex;align-items:center;gap:6px}
+.page-toc .toc-title::before{content:"";width:7px;height:7px;border-radius:50%;background:#009688}
+.page-toc ol{list-style:none;margin:0;padding:0;counter-reset:toc;display:block}
+.page-toc li{counter-increment:toc;margin:0 0 2px;display:flex;align-items:baseline;min-width:0}
+.page-toc li::before{content:counter(toc);flex:0 0 auto;font-size:10px;font-weight:800;color:#009688;background:#e6f7f5;border-radius:5px;padding:1px 5px;margin-right:7px;line-height:1.5}
+.page-toc a{font-size:12px;line-height:1.45;color:#4b5563;text-decoration:none;font-weight:600;word-break:break-word;display:block;padding:2px 0}
+.page-toc a:hover{color:#00a1d6;text-decoration:underline}
+@media(max-width:860px){
+  .page-toc{margin-top:10px;padding:10px 2px 0}
+  .page-toc ol{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}
+}
+</style><style>.project-nav-label{margin-bottom:5px;color:#009688;font-size:14px;font-weight:750;letter-spacing:.04em}.project-topnav{position:sticky;top:8px;z-index:30;margin:0 0 20px;padding:13px 16px;border:1px solid #e5e9ef;border-radius:14px;background:#fff}.project-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#7b8493;font-size:14px;line-height:1.6}.project-crumbs a{color:#087f73;text-decoration:none;font-weight:650}.project-crumbs a:hover{text-decoration:underline}.project-switch{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.project-switch a{display:inline-flex;align-items:center;padding:6px 11px;border:1px solid #dce5e7;border-radius:999px;color:#43505e;background:#f8fbfb;text-decoration:none;font-size:13px;font-weight:650}.project-switch a:hover,.project-switch a[aria-current=page]{border-color:#a6ded7;background:#e8f7f5;color:#007f72}.project-switch a[aria-current=page]{box-shadow:inset 0 0 0 1px #a6ded7}@media(max-width:640px){.project-topnav{padding:11px 12px;margin-bottom:14px}.project-switch{gap:6px}.project-switch a{padding:6px 9px}}</style>
+<!-- app-docs-polish-v1 -->
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--line:#e4e9f0;--text:#253244;--muted:#6c7788;--accent:#009688;--code:#e9eef4}
+body{background:radial-gradient(ellipse at 82% 4%,rgba(0,150,136,.055),transparent 34%),var(--bg);color:var(--text);letter-spacing:.005em}
+.main{padding-top:32px}
+.card{border-radius:20px;box-shadow:0 12px 36px rgba(25,42,70,.07);padding:34px 38px 42px;animation:appDocsRise .48s cubic-bezier(.2,.75,.25,1) both}
+h1{color:#007f73;letter-spacing:-.025em}
+h2{padding:7px 0 7px 13px;border-left:4px solid #24b7a7;border-radius:2px 0 0 2px}
+h3{color:#33465b}
+a{transition:color .18s ease,background-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.card a{color:#007f73;text-decoration-color:rgba(0,127,115,.32);text-underline-offset:3px}
+.card a:hover{color:#005e55;text-decoration-color:currentColor}
+blockquote{border-left-color:#20ad9e;border-radius:0 12px 12px 0;background:linear-gradient(100deg,#f0fbf9,#f8fbfd);padding:12px 18px}
+table{border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:12px;box-shadow:0 3px 14px rgba(25,42,70,.045)}
+th{background:#edf7f6;color:#24574f}td,th{border-color:#e6ebf0}
+tbody tr:nth-child(even){background:#fafbfd}tbody tr{transition:background-color .15s ease}tbody tr:hover{background:#f0faf8}
+pre{background:#17212b;color:#f8f8f2;border:1px solid #2c3a47;border-radius:14px;box-shadow:0 8px 24px rgba(13,25,36,.12);padding:18px 20px;line-height:1.7;tab-size:2;transition:box-shadow .2s ease,border-color .2s ease}
+pre:hover{border-color:#426075;box-shadow:0 12px 28px rgba(13,25,36,.17)}
+pre code.highlight{display:block;background:transparent;color:#f8f8f2;padding:0;font-size:13px;white-space:pre}
+.highlight .c,.highlight .ch,.highlight .cm,.highlight .cpf,.highlight .c1,.highlight .cs{color:#89949e;font-style:italic}
+.highlight .k,.highlight .kc,.highlight .kd,.highlight .kn,.highlight .kp,.highlight .kr,.highlight .kt{color:#ff79c6}
+.highlight .s,.highlight .sa,.highlight .sb,.highlight .sc,.highlight .dl,.highlight .sd,.highlight .s2,.highlight .se,.highlight .sh,.highlight .si,.highlight .sx,.highlight .sr,.highlight .s1,.highlight .ss{color:#f1fa8c}
+.highlight .m,.highlight .mb,.highlight .mf,.highlight .mh,.highlight .mi,.highlight .mo,.highlight .il{color:#bd93f9}
+.highlight .na,.highlight .nb,.highlight .nc,.highlight .nd,.highlight .ne,.highlight .nf,.highlight .fm,.highlight .ni,.highlight .nn,.highlight .nt,.highlight .nv,.highlight .vc,.highlight .vg,.highlight .vi{color:#8be9fd}
+.highlight .o,.highlight .ow{color:#ff79c6}.highlight .p{color:#d8dee9}.highlight .err{color:#ff5555;background:transparent}
+.main-inner>footer{color:#8993a2}
+@keyframes appDocsRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.main{padding:18px 14px 40px}.card{padding:23px 19px 30px;border-radius:16px}.main-inner{max-width:none}pre{padding:15px 14px;font-size:12.5px}.project-topnav{top:4px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<style>
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #49483e }
+.highlight { background: #272822; color: #f8f8f2 }
+.highlight .c { color: #75715e } /* Comment */
+.highlight .err { color: #960050; background-color: #1e0010 } /* Error */
+.highlight .esc { color: #f8f8f2 } /* Escape */
+.highlight .g { color: #f8f8f2 } /* Generic */
+.highlight .k { color: #66d9ef } /* Keyword */
+.highlight .l { color: #ae81ff } /* Literal */
+.highlight .n { color: #f8f8f2 } /* Name */
+.highlight .o { color: #f92672 } /* Operator */
+.highlight .x { color: #f8f8f2 } /* Other */
+.highlight .p { color: #f8f8f2 } /* Punctuation */
+.highlight .ch { color: #75715e } /* Comment.Hashbang */
+.highlight .cm { color: #75715e } /* Comment.Multiline */
+.highlight .cp { color: #75715e } /* Comment.Preproc */
+.highlight .cpf { color: #75715e } /* Comment.PreprocFile */
+.highlight .c1 { color: #75715e } /* Comment.Single */
+.highlight .cs { color: #75715e } /* Comment.Special */
+.highlight .gd { color: #f92672 } /* Generic.Deleted */
+.highlight .ge { color: #f8f8f2; font-style: italic } /* Generic.Emph */
+.highlight .gr { color: #f8f8f2 } /* Generic.Error */
+.highlight .gh { color: #f8f8f2 } /* Generic.Heading */
+.highlight .gi { color: #a6e22e } /* Generic.Inserted */
+.highlight .go { color: #66d9ef } /* Generic.Output */
+.highlight .gp { color: #f92672; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { color: #f8f8f2; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #75715e } /* Generic.Subheading */
+.highlight .gt { color: #f8f8f2 } /* Generic.Traceback */
+.highlight .kc { color: #66d9ef } /* Keyword.Constant */
+.highlight .kd { color: #66d9ef } /* Keyword.Declaration */
+.highlight .kn { color: #f92672 } /* Keyword.Namespace */
+.highlight .kp { color: #66d9ef } /* Keyword.Pseudo */
+.highlight .kr { color: #66d9ef } /* Keyword.Reserved */
+.highlight .kt { color: #66d9ef } /* Keyword.Type */
+.highlight .ld { color: #e6db74 } /* Literal.Date */
+.highlight .m { color: #ae81ff } /* Literal.Number */
+.highlight .s { color: #e6db74 } /* Literal.String */
+.highlight .na { color: #a6e22e } /* Name.Attribute */
+.highlight .nb { color: #f8f8f2 } /* Name.Builtin */
+.highlight .nc { color: #a6e22e } /* Name.Class */
+.highlight .no { color: #66d9ef } /* Name.Constant */
+.highlight .nd { color: #a6e22e } /* Name.Decorator */
+.highlight .ni { color: #f8f8f2 } /* Name.Entity */
+.highlight .ne { color: #a6e22e } /* Name.Exception */
+.highlight .nf { color: #a6e22e } /* Name.Function */
+.highlight .nl { color: #f8f8f2 } /* Name.Label */
+.highlight .nn { color: #f8f8f2 } /* Name.Namespace */
+.highlight .nx { color: #a6e22e } /* Name.Other */
+.highlight .py { color: #f8f8f2 } /* Name.Property */
+.highlight .nt { color: #f92672 } /* Name.Tag */
+.highlight .nv { color: #f8f8f2 } /* Name.Variable */
+.highlight .ow { color: #f92672 } /* Operator.Word */
+.highlight .pm { color: #f8f8f2 } /* Punctuation.Marker */
+.highlight .w { color: #f8f8f2 } /* Text.Whitespace */
+.highlight .mb { color: #ae81ff } /* Literal.Number.Bin */
+.highlight .mf { color: #ae81ff } /* Literal.Number.Float */
+.highlight .mh { color: #ae81ff } /* Literal.Number.Hex */
+.highlight .mi { color: #ae81ff } /* Literal.Number.Integer */
+.highlight .mo { color: #ae81ff } /* Literal.Number.Oct */
+.highlight .sa { color: #e6db74 } /* Literal.String.Affix */
+.highlight .sb { color: #e6db74 } /* Literal.String.Backtick */
+.highlight .sc { color: #e6db74 } /* Literal.String.Char */
+.highlight .dl { color: #e6db74 } /* Literal.String.Delimiter */
+.highlight .sd { color: #e6db74 } /* Literal.String.Doc */
+.highlight .s2 { color: #e6db74 } /* Literal.String.Double */
+.highlight .se { color: #ae81ff } /* Literal.String.Escape */
+.highlight .sh { color: #e6db74 } /* Literal.String.Heredoc */
+.highlight .si { color: #e6db74 } /* Literal.String.Interpol */
+.highlight .sx { color: #e6db74 } /* Literal.String.Other */
+.highlight .sr { color: #e6db74 } /* Literal.String.Regex */
+.highlight .s1 { color: #e6db74 } /* Literal.String.Single */
+.highlight .ss { color: #e6db74 } /* Literal.String.Symbol */
+.highlight .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #a6e22e } /* Name.Function.Magic */
+.highlight .vc { color: #f8f8f2 } /* Name.Variable.Class */
+.highlight .vg { color: #f8f8f2 } /* Name.Variable.Global */
+.highlight .vi { color: #f8f8f2 } /* Name.Variable.Instance */
+.highlight .vm { color: #f8f8f2 } /* Name.Variable.Magic */
+.highlight .il { color: #ae81ff } /* Literal.Number.Integer.Long */
+</style>
+<link rel="stylesheet" href="app-docs-navigation-v1.css">
+</head><body><div class="shell app-docs-layout"><aside class="app-docs-navigation">
+<a class="docs-brand" href="index.html">APP<span>制作</span></a>
+<div class="nav-actions"><button class="nav-toggle" type="button" data-nav-toggle disabled aria-expanded="true">全部折叠</button></div>
+<nav aria-label="文档目录">
+<a href="index.html">文档首页</a>
+<details open><summary>通用检查</summary><ul>
+<li><a href="ios-build-error-checklist.html">错误合集检查</a></li>
+</ul></details>
+<details open><summary>TonePurge</summary><ul>
+<li><a href="ios-signing-guide.html">iOS 签名与 HBuilderX 调试指南</a></li>
+</ul></details>
+<details open><summary>NoteScope</summary><ul>
+<li><a href="notescope-03-ops-commands.html">03 运营命令手册（2026-12-09）</a></li>
+<li><a href="notescope-04-ops-details.html">04 运维技术细节（2026-12-09）</a></li>
+<li><a href="notescope-05-testflight-upload.html">05 TestFlight 打包上传（2026-12-09）</a></li>
+<li><a href="notescope-06-release-cert-flow.html">06 发布证书与 TestFlight 打包流程</a></li>
+<li><a href="notescope-07-postmortem.html">07 踩坑复盘（2026-12-10）</a></li>
+<li><a href="notescope-08-recognition-latency.html">08 识别延迟实测（2026-12-11）</a></li>
+<li><a href="notescope-09-key-channels.html">09 Key 通道实测（2026-12-11）</a></li>
+<li><a href="notescope-10-deepseek-direct.html">10 DeepSeek 官方直连实测（2026-12-11）</a></li>
+<li><a href="notescope-11-aws-overseas.html">11 海外部署（AWS）方案与缺口清单</a></li>
+</ul></details>
+<details open><summary>MerryCard</summary><ul>
+<li><a href="merrycard-ios-signing.html" aria-current="page">iOS 签名与自定义基座</a></li>
+</ul></details>
+<details open><summary>AskPilot</summary><ul>
+<li><a href="askpilot-ios-signing.html">iOS 签名与自定义基座</a></li>
+</ul></details>
+</nav>
+</aside><main class="main"><div class="main-inner"><nav class="project-topnav" aria-label="项目导航"><div class="project-nav-label">项目目录</div><div class="project-crumbs"><a href="index.html">全部项目文档</a><span aria-hidden="true">›</span><a href="index.html#sec-10">MerryCard</a><span aria-hidden="true">›</span><span>签名与自定义基座</span></div><div class="project-switch" aria-label="切换项目"><a href="ios-signing-guide.html" title="TonePurge 签名指南">TonePurge</a><a href="notescope-03-ops-commands.html" title="NoteScope 文档">NoteScope</a><a href="merrycard-ios-signing.html" title="MerryCard 签名指南" aria-current="page">MerryCard</a></div></nav><div class="meta">ykp.yuchetech.com/app-docs · MerryCard</div><article class="card"><h1>MerryCard iOS 签名与发布流程（命令版）</h1>
+<blockquote>
+<p>工程：<code>lishuo-xiangmu3/</code> · Bundle ID：<code>com.yuchetech.merrycard</code> · 材料目录：<code>~/Desktop/merrycard-ios-cert/</code></p>
+</blockquote>
+<h2>1. 生成私钥与 CSR</h2>
+<pre><code class="language-bash highlight">mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/merrycard-ios-cert&quot;</span>
+<span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/merrycard-ios-cert&quot;</span>
+
+<span class="c1"># merrycard-dev.key = 本机生成的 Development 私钥（保密）</span>
+openssl<span class="w"> </span>genrsa<span class="w"> </span>-out<span class="w"> </span>merrycard-dev.key<span class="w"> </span><span class="m">2048</span>
+
+<span class="c1"># merrycard-dev.certSigningRequest = 上传到 Apple Developer 申请证书的 CSR</span>
+openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-key<span class="w"> </span>merrycard-dev.key<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-out<span class="w"> </span>merrycard-dev.certSigningRequest<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-subj<span class="w"> </span><span class="s2">&quot;/C=CN/CN=MerryCard Development&quot;</span>
+</code></pre>
+<h2>2. Apple Developer 申请 Apple Development 证书</h2>
+<p>打开证书列表：<a href="https://developer.apple.com/account/resources/certificates/list">https://developer.apple.com/account/resources/certificates/list</a></p>
+<p>Certificates, Identifiers &amp; Profiles → Certificates → + → Apple Development → 上传 <code>merrycard-dev.certSigningRequest</code> → Generate → Download。</p>
+<p><img src="merrycard-ios-signing-assets/apple-development-cert-limit.png" alt="Apple Development 证书数量已达上限时需先撤销旧证书"></p>
+<p><code># 若显示 Maximum number of certificates generated，先撤销不用的旧 Apple Development 证书再创建</code></p>
+<h2>3. 浏览器下载证书</h2>
+<p>浏览器下载的 <code>.cer</code> 保存为：</p>
+<pre><code class="language-bash highlight">~/Desktop/merrycard-ios-cert/merrycard-dev.cer
+</code></pre>
+<h2>4. 比较证书与私钥的公钥</h2>
+<pre><code class="language-bash highlight"><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/merrycard-ios-cert&quot;</span>
+
+<span class="c1"># 两条输出必须完全相同。本次实际执行结果一致，说明 .cer 与 .key 配对正确</span>
+openssl<span class="w"> </span>x509<span class="w"> </span>-inform<span class="w"> </span>DER<span class="w"> </span>-in<span class="w"> </span>merrycard-dev.cer<span class="w"> </span>-pubkey<span class="w"> </span>-noout<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>pkey<span class="w"> </span>-pubin<span class="w"> </span>-outform<span class="w"> </span>DER<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span>
+
+openssl<span class="w"> </span>pkey<span class="w"> </span>-in<span class="w"> </span>merrycard-dev.key<span class="w"> </span>-pubout<span class="w"> </span>-outform<span class="w"> </span>DER<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span>
+</code></pre>
+<h2>5. 转换并导出 P12</h2>
+<pre><code class="language-bash highlight"><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/merrycard-ios-cert&quot;</span>
+
+openssl<span class="w"> </span>x509<span class="w"> </span>-inform<span class="w"> </span>DER<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-in<span class="w"> </span>merrycard-dev.cer<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-out<span class="w"> </span>merrycard-dev.pem
+
+<span class="c1"># 导出时设置的密码 = HBuilderX 里填的「私钥证书密码」</span>
+openssl<span class="w"> </span>pkcs12<span class="w"> </span>-export<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-inkey<span class="w"> </span>merrycard-dev.key<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-in<span class="w"> </span>merrycard-dev.pem<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-out<span class="w"> </span>merrycard-dev.p12<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-keypbe<span class="w"> </span>PBE-SHA1-3DES<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-certpbe<span class="w"> </span>PBE-SHA1-3DES<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-macalg<span class="w"> </span>sha1
+</code></pre>
+<h2>6. Apple Developer 创建 Development Profile</h2>
+<p>Certificates, Identifiers &amp; Profiles → Profiles → + → iOS App Development：</p>
+<ul>
+<li>App ID：MerryCard（<code>com.yuchetech.merrycard</code>）；测 IAP 需启用 In-App Purchase capability</li>
+<li>证书：与 <code>merrycard-dev.p12</code> 相同的 Apple Development 证书</li>
+<li>设备：勾选需要调试的 iPhone</li>
+<li>生成并下载，保存为 <code>~/Desktop/merrycard-ios-cert/merry_1144.mobileprovision</code></li>
+</ul>
+<h2>7. 检查 Profile 的 App ID 与用途</h2>
+<pre><code class="language-bash highlight">security<span class="w"> </span>cms<span class="w"> </span>-D<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-i<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/merrycard-ios-cert/merry_1144.mobileprovision&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>&gt;<span class="w"> </span>/tmp/merrycard-profile.plist
+
+plutil<span class="w"> </span>-extract<span class="w"> </span>Name<span class="w"> </span>raw<span class="w"> </span>-o<span class="w"> </span>-<span class="w"> </span>/tmp/merrycard-profile.plist
+plutil<span class="w"> </span>-extract<span class="w"> </span>Entitlements.application-identifier<span class="w"> </span>raw<span class="w"> </span>-o<span class="w"> </span>-<span class="w"> </span>/tmp/merrycard-profile.plist
+plutil<span class="w"> </span>-extract<span class="w"> </span>Entitlements.get-task-allow<span class="w"> </span>raw<span class="w"> </span>-o<span class="w"> </span>-<span class="w"> </span>/tmp/merrycard-profile.plist
+</code></pre>
+<p><code># Development Profile：application-identifier 以 .com.yuchetech.merrycard 结尾，get-task-allow = true</code></p>
+<h2>8. 检查 Profile 与 P12 是否含有同一张证书</h2>
+<pre><code class="language-bash highlight">python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;PY&#39;</span>
+<span class="s">import plistlib</span>
+
+<span class="s">with open(&#39;/tmp/merrycard-profile.plist&#39;, &#39;rb&#39;) as f:</span>
+<span class="s">    profile = plistlib.load(f)</span>
+
+<span class="s">with open(&#39;/tmp/merrycard-profile-cert.der&#39;, &#39;wb&#39;) as f:</span>
+<span class="s">    f.write(profile[&#39;DeveloperCertificates&#39;][0])</span>
+
+<span class="s">print(&#39;Profile:&#39;, profile.get(&#39;Name&#39;))</span>
+<span class="s">print(&#39;App ID:&#39;, profile.get(&#39;Entitlements&#39;, {}).get(&#39;application-identifier&#39;))</span>
+<span class="s">print(&#39;Development:&#39;, profile.get(&#39;Entitlements&#39;, {}).get(&#39;get-task-allow&#39;))</span>
+<span class="s">print(&#39;Registered devices:&#39;, len(profile.get(&#39;ProvisionedDevices&#39;, [])))</span>
+<span class="s">PY</span>
+
+openssl<span class="w"> </span>x509<span class="w"> </span>-inform<span class="w"> </span>DER<span class="w"> </span>-in<span class="w"> </span>/tmp/merrycard-profile-cert.der<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-dates<span class="w"> </span>-fingerprint<span class="w"> </span>-sha1
+</code></pre>
+<pre><code class="language-bash highlight"><span class="c1"># 输入 P12 密码；与上面 Profile 证书的 SHA-1 指纹必须完全一致</span>
+openssl<span class="w"> </span>pkcs12<span class="w"> </span>-legacy<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-in<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/merrycard-ios-cert/merrycard-dev.p12&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-clcerts<span class="w"> </span>-nokeys<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-dates<span class="w"> </span>-fingerprint<span class="w"> </span>-sha1
+</code></pre>
+<h2>9. 复制 Distribution P12</h2>
+<pre><code class="language-bash highlight"><span class="c1"># 团队级 Apple Distribution 证书（与 TonePurge 共用），不需要重新生成私钥</span>
+cp<span class="w"> </span>-n<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/tonepurge-ios-cert/TonePurge_Distribution.p12&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/merrycard-ios-cert/MerryCard_Distribution.p12&quot;</span>
+</code></pre>
+<h2>10. HBuilderX 真机自定义调试基座配置</h2>
+<p>HBuilderX → 发行 → 原生 App 云打包：</p>
+<ul>
+<li>平台：iOS</li>
+<li>Bundle ID：<code>com.yuchetech.merrycard</code>（不要填 <code>uni.app.UNI05ACE2F</code>）</li>
+<li>打包类型：自定义调试基座</li>
+<li>目标：真机</li>
+<li>Profile 文件：<code>merry_1144.mobileprovision</code></li>
+<li>私钥证书：<code>merrycard-dev.p12</code></li>
+<li>私钥证书密码：第 5 步导出 p12 时设置的密码</li>
+</ul>
+<h2>11. 调试基座脚本执行时机</h2>
+<p>工具：<code>~/Desktop/西柚桃-前后端代码/tools/ios-custom-base</code>；工程路径：<code>$HOME/Desktop/西柚桃-前后端代码/merrycard/lishuo-xiangmu3</code>。</p>
+<h3>11.1 时机一：工程初始化（只跑一次）</h3>
+<pre><code class="language-bash highlight">~/Desktop/西柚桃-前后端代码/tools/ios-custom-base<span class="w"> </span>init<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/西柚桃-前后端代码/merrycard/lishuo-xiangmu3&quot;</span>
+<span class="c1"># 执行前：HBuilderX 导入 lishuo-xiangmu3 之后、第一次点「运行到 iOS 真机」之前</span>
+<span class="c1"># 作用：补齐 .hbuilderx/launch.json（custom + customPlaygroundType: local），避免「缺少调试基座 App」</span>
+</code></pre>
+<h3>11.2 时机二：每次云打包之前</h3>
+<pre><code class="language-bash highlight">~/Desktop/西柚桃-前后端代码/tools/ios-custom-base<span class="w"> </span>check<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/西柚桃-前后端代码/merrycard/lishuo-xiangmu3&quot;</span>
+<span class="c1"># 执行前：改完 manifest.json 或页面代码、提交云打包前</span>
+<span class="c1"># 作用：按 API 反推模块（chooseImage→Camera+Gallery；saveImageToPhotosAlbum→Gallery；shareWithSystem→Share；requestPayment/appleiap→Payment），检查隐私文案、图标、uniStatistics.enable=false、IAP capability、launch.json</span>
+<span class="c1"># 有 FAIL 先修 manifest；云打包取消勾选「快速安心打包」；改原生模块/版本号时先递增 versionCode（本次 100→101）</span>
+</code></pre>
+<h3>11.3 时机三：云打包成功后、真机运行前</h3>
+<pre><code class="language-bash highlight">~/Desktop/西柚桃-前后端代码/tools/ios-custom-base<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/西柚桃-前后端代码/merrycard/lishuo-xiangmu3&quot;</span><span class="w"> </span>--launch
+<span class="c1"># 执行前：云打包成功、lishuo-xiangmu3/unpackage/debug/iOS_debug.ipa 已生成；iPhone 已连接并信任 Mac</span>
+<span class="c1"># 作用：核对 CFBundleVersion / Bundle ID / 隐私文案 / 模块 / Development Profile（含当前 UDID）→ devicectl 安装 → 回读手机 Bundle Version → --launch</span>
+<span class="c1"># 只跑 check 不跑 install，手机里仍是旧基座；云打包成功 ≠ 手机已安装</span>
+</code></pre>
+<h2>12. 打包 TF（TestFlight / App Store）</h2>
+<h3>12.1 生成 TF 包的描述文件（App Store Profile）</h3>
+<p>Certificates, Identifiers &amp; Profiles → Profiles → + → App Store：</p>
+<ul>
+<li>App ID：MerryCard（<code>com.yuchetech.merrycard</code>）</li>
+<li>证书：Apple Distribution: Xin Tong (9TBWWVQQ3L)</li>
+<li>名称：<code>MerryCard_AppStore</code></li>
+<li>Generate → Download，保存到：</li>
+</ul>
+<pre><code class="language-bash highlight">~/Desktop/merrycard-ios-cert/MerryCard_AppStore.mobileprovision
+</code></pre>
+<p><code># 本次实际文件名：MerryCard_1218_1610_TF.mobileprovision；私钥复用 MerryCard_Distribution.p12</code></p>
+<h3>12.2 云打包前同步 manifest 并递增 versionCode</h3>
+<pre><code class="language-bash highlight"><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/西柚桃-前后端代码/merrycard&quot;</span>
+./tools/sync-manifest.sh
+<span class="c1"># 每次改代码后重新打正式包/TF 包前都要先跑：versionCode 自动 +1（102→103）</span>
+<span class="c1"># 不跑直接打包：版本号与已上传的 102 相同，会上传失败（409 duplicate）</span>
+<span class="c1"># 跑一次后窗口顶部应显示新版本号（如 103）再点打包</span>
+<span class="c1"># 仅校验不 +1：./tools/sync-manifest.sh --no-bump</span>
+</code></pre>
+<h3>12.3 HBuilderX 云打包（TF 包）</h3>
+<ul>
+<li>平台：iOS</li>
+<li>Bundle ID：<code>com.yuchetech.merrycard</code></li>
+<li>证书 profile 文件：<code>~/Desktop/merrycard-ios-cert/MerryCard_1218_1610_TF.mobileprovision</code></li>
+<li>私钥证书：<code>~/Desktop/merrycard-ios-cert/MerryCard_Distribution.p12</code></li>
+<li>私钥证书密码：与 TonePurge 打包时使用的同一个密码（提示「profile文件与私钥证书文件不匹配」先重填密码）</li>
+<li>不勾选「自定义调试基座」</li>
+<li>取消勾选「快速安心打包」（否则 lpkg 不会更新 CFBundleVersion）</li>
+<li>不勾 dSYM、IDFA</li>
+</ul>
+<h3>12.4 打包出 IPA 后：检查 → 上传</h3>
+<pre><code class="language-bash highlight"><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/西柚桃-前后端代码/merrycard&quot;</span>
+./tools/verify-ipa.sh<span class="w"> </span><span class="s2">&quot;/Users/fanzhang/Desktop/__UNI__05ACE2F_1218164805.ipa&quot;</span>
+<span class="c1"># 30 项全部通过才继续；IPA 路径按实际下载文件替换</span>
+
+<span class="c1"># 上传前校验</span>
+xcrun<span class="w"> </span>altool<span class="w"> </span>--validate-app<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-f<span class="w"> </span><span class="s2">&quot;/Users/fanzhang/Desktop/__UNI__05ACE2F_1218164805.ipa&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-t<span class="w"> </span>ios<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--apiKey<span class="w"> </span>YVJ688D384<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--apiIssuer<span class="w"> </span>833a9093-b2c0-46f7-9908-fdaedbbe3786
+
+<span class="c1"># 正式上传</span>
+xcrun<span class="w"> </span>altool<span class="w"> </span>--upload-app<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-f<span class="w"> </span><span class="s2">&quot;/Users/fanzhang/Desktop/__UNI__05ACE2F_1218164805.ipa&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-t<span class="w"> </span>ios<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--apiKey<span class="w"> </span>YVJ688D384<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--apiIssuer<span class="w"> </span>833a9093-b2c0-46f7-9908-fdaedbbe3786
+
+<span class="c1"># 校验看到 Validation succeeded / No errors 后再执行上传</span>
+<span class="c1"># 409 版本号重复：回 sync-manifest.sh 自动 +1 后重新打包</span>
+</code></pre>
+<p><img src="merrycard-ios-signing-assets/verify-ipa-30-pass.png" alt="verify-ipa.sh 30 项全部通过"></p>
+<h2>安全提醒</h2>
+<p><code>.key</code> / <code>.p12</code> 不放进仓库、网站、截图或聊天；P12 密码不要外发。</p>
+<p style="margin-top:28px;padding-top:12px;border-top:1px solid var(--line);font-size:13px"><a href="raw/merrycard-ios-signing.md">查看原始 Markdown</a> · <a href="index.html#sec-10">返回文档索引</a></p>
+</article><footer>MerryCard iOS 签名记录</footer></div></main></div><script defer src="app-docs-navigation-v1.js"></script>
+</body></html>

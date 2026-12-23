@@ -1,0 +1,509 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AskPilot iOS 签名、自定义基座与 TestFlight · APP制作</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#16181d;--muted:#6b7280;--line:#e5e7eb;--accent:#c8102e;--code:#f3f4f6;--side:#ffffff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif;line-height:1.68;font-size:15px}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:282px;flex:0 0 282px;background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 14px 28px}
+.brand{display:block;text-decoration:none;color:#111;font-weight:800;letter-spacing:.4px;font-size:16px;padding:0 8px 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand span{color:var(--accent)}.brand small{display:block;font-weight:400;letter-spacing:0;color:var(--muted);font-size:11px;margin-top:3px}
+.nav-group{margin-top:16px}
+.nav-title{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#9aa1ad;padding:0 8px;margin-bottom:6px}
+.nav-item{display:block;text-decoration:none;color:#374151;font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;border-left:3px solid transparent;margin-bottom:2px}
+.nav-item:hover{background:#f7f7f9;color:#111}
+.nav-item.active{background:#fff1f3;color:#a50d25;font-weight:700;border-left-color:var(--accent)}
+.main{flex:1;min-width:0;padding:28px 36px 64px}
+.main-inner{max-width:940px;margin:0 auto}
+.meta{color:var(--muted);font-size:12px;margin-bottom:12px}
+article.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(16,24,40,.04);padding:28px 32px 36px}
+article h1{font-size:26px;line-height:1.3;margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+article h2{font-size:20px;margin:28px 0 10px;padding-top:4px}article h3{font-size:16px;margin:20px 0 8px}article h4{font-size:15px;margin:16px 0 6px}
+article p{margin:9px 0}article ul,article ol{padding-left:22px;margin:8px 0}article li{margin:4px 0}
+article a{color:#a50d25;word-break:break-word}
+article code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:var(--code);padding:2px 5px;border-radius:5px}
+article pre{background:#111418;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto;font-size:13px;line-height:1.55}
+article pre code{background:transparent;padding:0;color:inherit;font-size:13px}
+article blockquote{margin:12px 0;padding:6px 14px;border-left:3px solid #f0b4be;background:#fff8f9;color:#4b5563}
+article table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px;display:block;overflow-x:auto}
+article th,article td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}article th{background:#f9fafb}
+article img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0;display:block}
+footer{margin-top:18px;color:#9aa1ad;font-size:12px;text-align:center}
+@media(max-width:860px){
+  .shell{display:block}
+  .sidebar{position:static;width:auto;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line);padding:14px 12px}
+  .brand{padding-bottom:8px;margin-bottom:8px}
+  .nav-group{margin-top:8px}
+  .nav-items{display:flex;flex-wrap:wrap;gap:4px}
+  .nav-item{font-size:12px;padding:5px 8px;border-left:0;border:1px solid var(--line);margin:0}
+  .nav-item.active{border-color:#f0b4be}
+  .main{padding:18px 12px 44px}
+  article.card{padding:20px 16px 26px}
+}
+
+/* --- markdown theme (okaidia + teal headings) --- */
+article{font-size:16px;line-height:1.8}
+article h1,article h2,article h3,article h4,article h5,article h6{color:#009688!important;font-weight:700;font-style:normal;padding:.5em 1em!important;margin:1.5em 5px!important;background:none;-webkit-text-fill-color:currentColor;-webkit-background-clip:border-box;background-clip:border-box;border-image:none;border-left:0;border-radius:0}
+article h1{text-align:center!important;font-size:24px!important;border-bottom:1px solid #ddd!important}
+article h2{font-size:20px!important;border-bottom:1px solid #eee!important;scroll-margin-top:16px}
+article h3{font-size:18px;scroll-margin-top:16px}
+article h4{font-size:16px}
+article h5{font-size:15px}
+article h6{font-size:14px}
+article h2 .anchor{float:right;font-size:14px;font-weight:400;color:#009688;text-decoration:none;margin-left:10px;opacity:0;transition:opacity .15s}
+article h2:hover .anchor{opacity:1}
+article strong,article b{color:#ff716d}
+article em,article i{color:#009688}
+article hr{border:1px solid #BF360C;margin:1.5em auto}
+article p{margin:1.5em 5px!important}
+article a{color:#00a1d6!important;font-weight:600!important;text-decoration:underline;text-decoration-color:#9bd8ef;text-underline-offset:2px}
+article a:hover{color:#009688!important}
+article ul{list-style-type:circle}
+article ul,article ol{padding-left:15px;margin:10px 5px}
+article li{margin:10px}
+article li p{margin:10px 0!important}
+article ul ul,article ul ol,article ol ul,article ol ol{margin:0;padding-left:10px}
+article blockquote{border-left:2px solid #009688;padding:0 10px;color:#777;background:none;border-radius:0;margin:10px 5px 10px 1em}
+article blockquote p{margin:10px 0!important}
+article pre,article code{font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;line-height:1.5;background:#272822;color:#f8f8f2}
+article code{font-size:14px;padding:3px;margin:auto 5px;border:0;border-radius:2px;white-space:pre-wrap;display:inline}
+article pre{font-size:15px;line-height:1.4;display:block;padding:1em;margin:.5em 0;overflow:auto;border:0;border-radius:.3em;box-shadow:none;text-shadow:0 1px rgba(0,0,0,.3)}
+article pre code{font-size:15px;line-height:1.5;background:#272822;padding:1px;margin:0;border:0;border-radius:3px;white-space:pre;overflow:auto;display:block!important;text-shadow:inherit}
+article pre::-webkit-scrollbar{height:8px}
+article pre::-webkit-scrollbar-thumb{background:#4a4b55;border-radius:8px}
+article table{padding:0;border-collapse:collapse;border-spacing:0;font-size:16px;border:0;margin:10px 5px;width:auto;max-width:100%;display:block;overflow-x:auto}
+article table tr{border:0;border-top:1px solid #CCC;background-color:#fff;margin:0;padding:0}
+article table tr:nth-child(2n){background-color:#F8F8F8}
+article table th,article table td{font-size:16px;border:1px solid #CCC;margin:0;padding:5px 10px;text-align:left;vertical-align:top}
+article table tr th{font-weight:bold;color:#eee;border:1px solid #009688;background:#009688}
+article img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0;display:block}
+.page-toc{margin-top:16px;padding:12px 8px 0;border-top:1px solid var(--line)}
+.page-toc .toc-title{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#009688;margin-bottom:7px;padding:0 2px;display:flex;align-items:center;gap:6px}
+.page-toc .toc-title::before{content:"";width:7px;height:7px;border-radius:50%;background:#009688}
+.page-toc ol{list-style:none;margin:0;padding:0;counter-reset:toc;display:block}
+.page-toc li{counter-increment:toc;margin:0 0 2px;display:flex;align-items:baseline;min-width:0}
+.page-toc li::before{content:counter(toc);flex:0 0 auto;font-size:10px;font-weight:800;color:#009688;background:#e6f7f5;border-radius:5px;padding:1px 5px;margin-right:7px;line-height:1.5}
+.page-toc a{font-size:12px;line-height:1.45;color:#4b5563;text-decoration:none;font-weight:600;word-break:break-word;display:block;padding:2px 0}
+.page-toc a:hover{color:#00a1d6;text-decoration:underline}
+@media(max-width:860px){
+  .page-toc{margin-top:10px;padding:10px 2px 0}
+  .page-toc ol{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}
+}
+</style><style>.project-nav-label{margin-bottom:5px;color:#009688;font-size:14px;font-weight:750;letter-spacing:.04em}.project-topnav{position:sticky;top:8px;z-index:30;margin:0 0 20px;padding:13px 16px;border:1px solid #e5e9ef;border-radius:14px;background:#fff}.project-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#7b8493;font-size:14px;line-height:1.6}.project-crumbs a{color:#087f73;text-decoration:none;font-weight:650}.project-crumbs a:hover{text-decoration:underline}.project-switch{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.project-switch a{display:inline-flex;align-items:center;padding:6px 11px;border:1px solid #dce5e7;border-radius:999px;color:#43505e;background:#f8fbfb;text-decoration:none;font-size:13px;font-weight:650}.project-switch a:hover,.project-switch a[aria-current=page]{border-color:#a6ded7;background:#e8f7f5;color:#007f72}.project-switch a[aria-current=page]{box-shadow:inset 0 0 0 1px #a6ded7}@media(max-width:640px){.project-topnav{padding:11px 12px;margin-bottom:14px}.project-switch{gap:6px}.project-switch a{padding:6px 9px}}</style>
+<!-- app-docs-polish-v1 -->
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--line:#e4e9f0;--text:#253244;--muted:#6c7788;--accent:#009688;--code:#e9eef4}
+body{background:radial-gradient(ellipse at 82% 4%,rgba(0,150,136,.055),transparent 34%),var(--bg);color:var(--text);letter-spacing:.005em}
+.main{padding-top:32px}
+.card{border-radius:20px;box-shadow:0 12px 36px rgba(25,42,70,.07);padding:34px 38px 42px;animation:appDocsRise .48s cubic-bezier(.2,.75,.25,1) both}
+h1{color:#007f73;letter-spacing:-.025em}
+h2{padding:7px 0 7px 13px;border-left:4px solid #24b7a7;border-radius:2px 0 0 2px}
+h3{color:#33465b}
+a{transition:color .18s ease,background-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.card a{color:#007f73;text-decoration-color:rgba(0,127,115,.32);text-underline-offset:3px}
+.card a:hover{color:#005e55;text-decoration-color:currentColor}
+blockquote{border-left-color:#20ad9e;border-radius:0 12px 12px 0;background:linear-gradient(100deg,#f0fbf9,#f8fbfd);padding:12px 18px}
+table{border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:12px;box-shadow:0 3px 14px rgba(25,42,70,.045)}
+th{background:#edf7f6;color:#24574f}td,th{border-color:#e6ebf0}
+tbody tr:nth-child(even){background:#fafbfd}tbody tr{transition:background-color .15s ease}tbody tr:hover{background:#f0faf8}
+pre{background:#17212b;color:#f8f8f2;border:1px solid #2c3a47;border-radius:14px;box-shadow:0 8px 24px rgba(13,25,36,.12);padding:18px 20px;line-height:1.7;tab-size:2;transition:box-shadow .2s ease,border-color .2s ease}
+pre:hover{border-color:#426075;box-shadow:0 12px 28px rgba(13,25,36,.17)}
+pre code.highlight{display:block;background:transparent;color:#f8f8f2;padding:0;font-size:13px;white-space:pre}
+.highlight .c,.highlight .ch,.highlight .cm,.highlight .cpf,.highlight .c1,.highlight .cs{color:#89949e;font-style:italic}
+.highlight .k,.highlight .kc,.highlight .kd,.highlight .kn,.highlight .kp,.highlight .kr,.highlight .kt{color:#ff79c6}
+.highlight .s,.highlight .sa,.highlight .sb,.highlight .sc,.highlight .dl,.highlight .sd,.highlight .s2,.highlight .se,.highlight .sh,.highlight .si,.highlight .sx,.highlight .sr,.highlight .s1,.highlight .ss{color:#f1fa8c}
+.highlight .m,.highlight .mb,.highlight .mf,.highlight .mh,.highlight .mi,.highlight .mo,.highlight .il{color:#bd93f9}
+.highlight .na,.highlight .nb,.highlight .nc,.highlight .nd,.highlight .ne,.highlight .nf,.highlight .fm,.highlight .ni,.highlight .nn,.highlight .nt,.highlight .nv,.highlight .vc,.highlight .vg,.highlight .vi{color:#8be9fd}
+.highlight .o,.highlight .ow{color:#ff79c6}.highlight .p{color:#d8dee9}.highlight .err{color:#ff5555;background:transparent}
+.main-inner>footer{color:#8993a2}
+@keyframes appDocsRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.main{padding:18px 14px 40px}.card{padding:23px 19px 30px;border-radius:16px}.main-inner{max-width:none}pre{padding:15px 14px;font-size:12.5px}.project-topnav{top:4px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<style>
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #49483e }
+.highlight { background: #272822; color: #f8f8f2 }
+.highlight .c { color: #75715e } /* Comment */
+.highlight .err { color: #960050; background-color: #1e0010 } /* Error */
+.highlight .esc { color: #f8f8f2 } /* Escape */
+.highlight .g { color: #f8f8f2 } /* Generic */
+.highlight .k { color: #66d9ef } /* Keyword */
+.highlight .l { color: #ae81ff } /* Literal */
+.highlight .n { color: #f8f8f2 } /* Name */
+.highlight .o { color: #f92672 } /* Operator */
+.highlight .x { color: #f8f8f2 } /* Other */
+.highlight .p { color: #f8f8f2 } /* Punctuation */
+.highlight .ch { color: #75715e } /* Comment.Hashbang */
+.highlight .cm { color: #75715e } /* Comment.Multiline */
+.highlight .cp { color: #75715e } /* Comment.Preproc */
+.highlight .cpf { color: #75715e } /* Comment.PreprocFile */
+.highlight .c1 { color: #75715e } /* Comment.Single */
+.highlight .cs { color: #75715e } /* Comment.Special */
+.highlight .gd { color: #f92672 } /* Generic.Deleted */
+.highlight .ge { color: #f8f8f2; font-style: italic } /* Generic.Emph */
+.highlight .gr { color: #f8f8f2 } /* Generic.Error */
+.highlight .gh { color: #f8f8f2 } /* Generic.Heading */
+.highlight .gi { color: #a6e22e } /* Generic.Inserted */
+.highlight .go { color: #66d9ef } /* Generic.Output */
+.highlight .gp { color: #f92672; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { color: #f8f8f2; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #75715e } /* Generic.Subheading */
+.highlight .gt { color: #f8f8f2 } /* Generic.Traceback */
+.highlight .kc { color: #66d9ef } /* Keyword.Constant */
+.highlight .kd { color: #66d9ef } /* Keyword.Declaration */
+.highlight .kn { color: #f92672 } /* Keyword.Namespace */
+.highlight .kp { color: #66d9ef } /* Keyword.Pseudo */
+.highlight .kr { color: #66d9ef } /* Keyword.Reserved */
+.highlight .kt { color: #66d9ef } /* Keyword.Type */
+.highlight .ld { color: #e6db74 } /* Literal.Date */
+.highlight .m { color: #ae81ff } /* Literal.Number */
+.highlight .s { color: #e6db74 } /* Literal.String */
+.highlight .na { color: #a6e22e } /* Name.Attribute */
+.highlight .nb { color: #f8f8f2 } /* Name.Builtin */
+.highlight .nc { color: #a6e22e } /* Name.Class */
+.highlight .no { color: #66d9ef } /* Name.Constant */
+.highlight .nd { color: #a6e22e } /* Name.Decorator */
+.highlight .ni { color: #f8f8f2 } /* Name.Entity */
+.highlight .ne { color: #a6e22e } /* Name.Exception */
+.highlight .nf { color: #a6e22e } /* Name.Function */
+.highlight .nl { color: #f8f8f2 } /* Name.Label */
+.highlight .nn { color: #f8f8f2 } /* Name.Namespace */
+.highlight .nx { color: #a6e22e } /* Name.Other */
+.highlight .py { color: #f8f8f2 } /* Name.Property */
+.highlight .nt { color: #f92672 } /* Name.Tag */
+.highlight .nv { color: #f8f8f2 } /* Name.Variable */
+.highlight .ow { color: #f92672 } /* Operator.Word */
+.highlight .pm { color: #f8f8f2 } /* Punctuation.Marker */
+.highlight .w { color: #f8f8f2 } /* Text.Whitespace */
+.highlight .mb { color: #ae81ff } /* Literal.Number.Bin */
+.highlight .mf { color: #ae81ff } /* Literal.Number.Float */
+.highlight .mh { color: #ae81ff } /* Literal.Number.Hex */
+.highlight .mi { color: #ae81ff } /* Literal.Number.Integer */
+.highlight .mo { color: #ae81ff } /* Literal.Number.Oct */
+.highlight .sa { color: #e6db74 } /* Literal.String.Affix */
+.highlight .sb { color: #e6db74 } /* Literal.String.Backtick */
+.highlight .sc { color: #e6db74 } /* Literal.String.Char */
+.highlight .dl { color: #e6db74 } /* Literal.String.Delimiter */
+.highlight .sd { color: #e6db74 } /* Literal.String.Doc */
+.highlight .s2 { color: #e6db74 } /* Literal.String.Double */
+.highlight .se { color: #ae81ff } /* Literal.String.Escape */
+.highlight .sh { color: #e6db74 } /* Literal.String.Heredoc */
+.highlight .si { color: #e6db74 } /* Literal.String.Interpol */
+.highlight .sx { color: #e6db74 } /* Literal.String.Other */
+.highlight .sr { color: #e6db74 } /* Literal.String.Regex */
+.highlight .s1 { color: #e6db74 } /* Literal.String.Single */
+.highlight .ss { color: #e6db74 } /* Literal.String.Symbol */
+.highlight .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #a6e22e } /* Name.Function.Magic */
+.highlight .vc { color: #f8f8f2 } /* Name.Variable.Class */
+.highlight .vg { color: #f8f8f2 } /* Name.Variable.Global */
+.highlight .vi { color: #f8f8f2 } /* Name.Variable.Instance */
+.highlight .vm { color: #f8f8f2 } /* Name.Variable.Magic */
+.highlight .il { color: #ae81ff } /* Literal.Number.Integer.Long */
+</style>
+<link rel="stylesheet" href="app-docs-navigation-v1.css">
+</head><body><div class="shell app-docs-layout"><aside class="app-docs-navigation">
+<a class="docs-brand" href="index.html">APP<span>制作</span></a>
+<div class="nav-actions"><button class="nav-toggle" type="button" data-nav-toggle disabled aria-expanded="true">全部折叠</button></div>
+<nav aria-label="文档目录">
+<a href="index.html">文档首页</a>
+<details open><summary>通用检查</summary><ul>
+<li><a href="ios-build-error-checklist.html">错误合集检查</a></li>
+</ul></details>
+<details open><summary>TonePurge</summary><ul>
+<li><a href="ios-signing-guide.html">iOS 签名与 HBuilderX 调试指南</a></li>
+</ul></details>
+<details open><summary>NoteScope</summary><ul>
+<li><a href="notescope-03-ops-commands.html">03 运营命令手册（2026-12-09）</a></li>
+<li><a href="notescope-04-ops-details.html">04 运维技术细节（2026-12-09）</a></li>
+<li><a href="notescope-05-testflight-upload.html">05 TestFlight 打包上传（2026-12-09）</a></li>
+<li><a href="notescope-06-release-cert-flow.html">06 发布证书与 TestFlight 打包流程</a></li>
+<li><a href="notescope-07-postmortem.html">07 踩坑复盘（2026-12-10）</a></li>
+<li><a href="notescope-08-recognition-latency.html">08 识别延迟实测（2026-12-11）</a></li>
+<li><a href="notescope-09-key-channels.html">09 Key 通道实测（2026-12-11）</a></li>
+<li><a href="notescope-10-deepseek-direct.html">10 DeepSeek 官方直连实测（2026-12-11）</a></li>
+<li><a href="notescope-11-aws-overseas.html">11 海外部署（AWS）方案与缺口清单</a></li>
+</ul></details>
+<details open><summary>MerryCard</summary><ul>
+<li><a href="merrycard-ios-signing.html">iOS 签名与自定义基座</a></li>
+</ul></details>
+<details open><summary>AskPilot</summary><ul>
+<li><a href="askpilot-ios-signing.html" aria-current="page">iOS 签名与自定义基座</a></li>
+</ul></details>
+</nav>
+</aside><main class="main"><div class="main-inner"><nav class="project-topnav" aria-label="项目导航"><div class="project-nav-label">项目目录</div><div class="project-crumbs"><a href="index.html">全部项目文档</a><span aria-hidden="true">›</span><a href="index.html#askpilot">AskPilot</a><span aria-hidden="true">›</span><span>签名与自定义基座</span></div><div class="project-switch" aria-label="切换项目"><a href="ios-signing-guide.html" title="TonePurge 签名指南">TonePurge</a><a href="notescope-03-ops-commands.html" title="NoteScope 文档">NoteScope</a><a href="merrycard-ios-signing.html" title="MerryCard 签名指南">MerryCard</a><a href="askpilot-ios-signing.html" title="AskPilot 签名指南" aria-current="page">AskPilot</a></div></nav><div class="meta">ykp.yuchetech.com/app-docs · AskPilot</div><article class="card"><h1>AskPilot iOS 签名、HBuilderX 自定义基座与 TestFlight</h1>
+<blockquote>
+<p>工程：<code>lishuo_xiangmu4/</code> · Bundle ID：<code>com.yuchetech.askpilot</code> · DCloud appid：<code>__UNI__8CBDB70</code> · 签名材料：<code>~/Desktop/lishuo_tong/cert_list/askpilot/</code></p>
+</blockquote>
+<p>付费墙/IAP 报错例子和跨 App 预检步骤另见<a href="https://ykp.yuchetech.com/app-docs/ios-build-error-checklist.html">错误合集检查</a>。</p>
+<p>本文记录 AskPilot 的签名、调试基座检查和 TestFlight / App Store 打包流程。私钥和 P12 密码不写进文档。</p>
+<nav class="article-toc" aria-label="本文目录">
+<strong>本文目录</strong>
+<ul>
+<li>签名与基座：<a href="#key-csr">1 私钥与 CSR</a> · <a href="#apple-files">2 Development 证书与 Profile</a> · <a href="#verify-key">3 校验与导出 P12</a> · <a href="#profile-check">4 检查 Profile</a> · <a href="#p12-check">5 检查证书指纹</a> · <a href="#hbuilderx">6 HBuilderX 基座</a> · <a href="#preflight">7 原生模块与资源</a> · <a href="#backend-status">8 后端状态</a></li>
+<li>发布签名：<a href="#dist-cert">9 生成 Distribution 证书与 P12</a> · <a href="#dist-check">10 检查 App Store Profile</a></li>
+<li>自定义基座：<a href="#debug-base-commands">11 三条命令</a> · <a href="#debug-base-init">11.1 初始化</a> · <a href="#debug-base-check">11.2 预检</a> · <a href="#debug-base-install">11.3 安装并启动</a></li>
+<li>打包 TF：<a href="#testflight">12 打包 TF</a> · <a href="#tf-profile">12.1 发布签名</a> · <a href="#tf-manifest">12.2 同步 manifest</a> · <a href="#tf-cloud-build">12.3 云打包</a> · <a href="#tf-verify-upload">12.4 检查、校验与上传</a></li>
+</ul>
+</nav>
+<h2 id="key-csr">1. 本地私钥与 CSR</h2>
+<p>AskPilot Development 私钥和 CSR 已在本机生成：</p>
+<ul>
+<li><code>askpilot-dev.key</code>：本机私钥，不上传 Apple、不提交仓库、不放入网站目录。</li>
+<li><code>askpilot-dev.certSigningRequest</code>：提交给 Apple Developer 申请 Apple Development 证书。</li>
+</ul>
+<h2 id="apple-files">2. Apple Development 证书与 Profile</h2>
+<p>Apple Developer → Certificates, Identifiers &amp; Profiles：</p>
+<ol>
+<li>Certificates → <code>+</code> → Apple Development，上传 CSR 并下载证书，保存为 <code>askpilot-dev.cer</code>。</li>
+<li>Profiles → <code>+</code> → iOS App Development，选择 <code>com.yuchetech.askpilot</code>、该 Development 证书和要安装基座的 iPhone，下载为 <code>AskPilot_Development.mobileprovision</code>。</li>
+</ol>
+<p>本次 Apple 下载的文件已保存到：</p>
+<pre><code class="language-text highlight">~/Desktop/lishuo_tong/cert_list/askpilot/askpilot-dev.cer
+~/Desktop/lishuo_tong/cert_list/askpilot/AskPilot_Development.mobileprovision
+</code></pre>
+<p>Profile 实测为 <code>AskPilot_Development</code>，App ID 为 <code>9TBWWVQQ3L.com.yuchetech.askpilot</code>，<code>get-task-allow=true</code>，登记 1 台设备。</p>
+<h2 id="verify-key">3. 比较证书与私钥的公钥并导出 P12</h2>
+<pre><code class="language-bash highlight"><span class="nv">CERT_DIR</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/lishuo_tong/cert_list/askpilot&quot;</span>
+
+openssl<span class="w"> </span>x509<span class="w"> </span>-inform<span class="w"> </span>DER<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-in<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dev.cer&quot;</span><span class="w"> </span>-pubkey<span class="w"> </span>-noout<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>pkey<span class="w"> </span>-pubin<span class="w"> </span>-outform<span class="w"> </span>DER<span class="w"> </span><span class="p">|</span><span class="w"> </span>shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span>
+
+openssl<span class="w"> </span>pkey<span class="w"> </span>-in<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dev.key&quot;</span><span class="w"> </span>-pubout<span class="w"> </span>-outform<span class="w"> </span>DER<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span>
+</code></pre>
+<p>两行必须完全一致。本次实测两行都是 <code>94fd1615b7cb813d2d235db44a0be54613b4250c7a95d14c489918cbce7a7a61</code>。</p>
+<pre><code class="language-bash highlight"><span class="nv">CERT_DIR</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/lishuo_tong/cert_list/askpilot&quot;</span>
+
+openssl<span class="w"> </span>x509<span class="w"> </span>-inform<span class="w"> </span>DER<span class="w"> </span>-in<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dev.cer&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-out<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dev.pem&quot;</span>
+
+openssl<span class="w"> </span>pkcs12<span class="w"> </span>-export<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-inkey<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dev.key&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-in<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dev.pem&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-out<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dev.p12&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-keypbe<span class="w"> </span>PBE-SHA1-3DES<span class="w"> </span>-certpbe<span class="w"> </span>PBE-SHA1-3DES<span class="w"> </span>-macalg<span class="w"> </span>sha1
+</code></pre>
+<p>导出命令提示设置并确认 P12 密码。它是本机设置的密码，不是 Apple 登录时的六位数双重认证码；HBuilderX 选择 P12 时需要输入。不要把密码写进脚本、文档或聊天。</p>
+<h2 id="profile-check">4. 检查 Profile 的 App ID 与用途</h2>
+<pre><code class="language-bash highlight"><span class="nv">CERT_DIR</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/lishuo_tong/cert_list/askpilot&quot;</span>
+security<span class="w"> </span>cms<span class="w"> </span>-D<span class="w"> </span>-i<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/AskPilot_Development.mobileprovision&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>&gt;<span class="w"> </span>/tmp/askpilot-profile.plist
+
+plutil<span class="w"> </span>-extract<span class="w"> </span>Name<span class="w"> </span>raw<span class="w"> </span>-o<span class="w"> </span>-<span class="w"> </span>/tmp/askpilot-profile.plist
+plutil<span class="w"> </span>-extract<span class="w"> </span>Entitlements.application-identifier<span class="w"> </span>raw<span class="w"> </span>-o<span class="w"> </span>-<span class="w"> </span>/tmp/askpilot-profile.plist
+plutil<span class="w"> </span>-extract<span class="w"> </span>Entitlements.get-task-allow<span class="w"> </span>raw<span class="w"> </span>-o<span class="w"> </span>-<span class="w"> </span>/tmp/askpilot-profile.plist
+</code></pre>
+<p>预期 Name 为 <code>AskPilot_Development</code>，application-identifier 为 <code>9TBWWVQQ3L.com.yuchetech.askpilot</code>，Development 为 <code>true</code>。</p>
+<h2 id="p12-check">5. 检查 Profile 与 P12 是否含同一张证书</h2>
+<p>先运行第 4 节生成 <code>/tmp/askpilot-profile.plist</code>，再执行：</p>
+<pre><code class="language-bash highlight">python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;PY&#39;</span>
+<span class="s">import plistlib</span>
+<span class="s">with open(&#39;/tmp/askpilot-profile.plist&#39;, &#39;rb&#39;) as f:</span>
+<span class="s">    profile = plistlib.load(f)</span>
+<span class="s">with open(&#39;/tmp/askpilot-profile-cert.der&#39;, &#39;wb&#39;) as f:</span>
+<span class="s">    f.write(profile[&#39;DeveloperCertificates&#39;][0])</span>
+<span class="s">print(&#39;Profile:&#39;, profile.get(&#39;Name&#39;))</span>
+<span class="s">print(&#39;App ID:&#39;, profile.get(&#39;Entitlements&#39;, {}).get(&#39;application-identifier&#39;))</span>
+<span class="s">print(&#39;Development:&#39;, profile.get(&#39;Entitlements&#39;, {}).get(&#39;get-task-allow&#39;))</span>
+<span class="s">print(&#39;Registered devices:&#39;, len(profile.get(&#39;ProvisionedDevices&#39;, [])))</span>
+<span class="s">PY</span>
+
+openssl<span class="w"> </span>x509<span class="w"> </span>-inform<span class="w"> </span>DER<span class="w"> </span>-in<span class="w"> </span>/tmp/askpilot-profile-cert.der<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-dates<span class="w"> </span>-fingerprint<span class="w"> </span>-sha1
+
+<span class="nv">CERT_DIR</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/lishuo_tong/cert_list/askpilot&quot;</span>
+openssl<span class="w"> </span>pkcs12<span class="w"> </span>-legacy<span class="w"> </span>-in<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dev.p12&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-clcerts<span class="w"> </span>-nokeys<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-dates<span class="w"> </span>-fingerprint<span class="w"> </span>-sha1
+</code></pre>
+<p>读取 P12 时输入前面自设的 P12 导出密码。Profile 和 P12 的 SHA-1 指纹必须完全相同。本次两边均为 <code>72:E5:0C:55:33:B6:31:DA:13:1B:18:75:F6:14:F1:CD:65:41:6C:73</code>，证书有效期为 2026-12-22 至 2027-12-22。</p>
+<h2 id="hbuilderx">6. HBuilderX 打 iOS 自定义调试基座</h2>
+<p>在 HBuilderX 打开 <code>~/Desktop/lishuo_tong/xiagnmu_list/askpilot/lishuo_xiangmu4/</code>，然后进入发行 → 原生 App 云打包：</p>
+<ul>
+<li>平台：iOS。</li>
+<li>打包类型：自定义调试基座；目标：真机。</li>
+<li>Bundle ID：<code>com.yuchetech.askpilot</code>。</li>
+<li>Profile：<code>AskPilot_Development.mobileprovision</code>。</li>
+<li>私钥证书：<code>askpilot-dev.p12</code>。</li>
+<li>私钥证书密码：导出 P12 时设置的密码。</li>
+<li>Profile 当前只登记 1 台设备；要安装到其他手机，需先登记 UDID 并重建 Development Profile。</li>
+</ul>
+<p>当前 manifest 的 DCloud appid 是 <code>__UNI__8CBDB70</code>。打包前在 HBuilderX 确认这是该工程登记的真实 DCloud appid。基座的签名用途使用 Development Profile；App Store / TestFlight 需另建 App Store Profile，并使用团队 Distribution 证书。</p>
+<h3 id="base-init">6.1 工程初始化与安装自定义基座</h3>
+<p>初始化、云打包前预检及安装命令见<a href="#debug-base-commands">第 11 节</a>。</p>
+<p>本次首轮实测（2026-12-22）：<code>install</code> 找到 18:11 构建的 <code>unpackage/debug/iOS_debug.ipa</code>，当时检查器验证了 Bundle ID、版本、Profile、设备、模块声明和隐私/统计配置，并安装成功。但后续发现这份 IPA 早于 manifest 中 <code>sdkConfigs.payment.appleiap</code> 层级修正；IPA 内 <code>PandoraApi.bundle/feature.plist</code> 的 <code>Payment.extend</code> 为空，实际没有注册 Apple IAP 通道。仅检查模块声明不足以证明通道已进入原生包。</p>
+<p>现已增强 <code>ios-custom-base install</code>：除 manifest 模块外，还检查 IPA 的 <code>Payment.extend.appleiap == PGPlatbyIAP</code>。旧 IPA 检查失败；19:27 重新生成的 version 103 IPA 已直接读取 <code>PandoraApi.bundle/feature.plist</code>，确认 <code>Payment.extend.appleiap = PGPlatbyIAP</code>。后续付费墙仍报价格加载失败，因此新问题在 StoreKit 商品查询阶段。下一步需用 HBuilderX 日志区分商品未返回、价格字段无法解析或 StoreKit 请求失败。</p>
+<p><code>init</code> 每个工程首次配置时运行一次即可；<code>install</code> 每次新生成了需要安装的自定义基座 IPA 后运行。<code>install</code> 不会替代 HBuilderX 云端生成 IPA 的步骤。</p>
+<h3 id="base-version">6.2 每次重新云打包前递增 versionCode</h3>
+<p>HBuilderX 提示“自定义基座版本和上次版本相同”时，先递增 <code>versionCode</code> 再打包，否则设备端可能不会自动替换旧基座。在 AskPilot 工程内运行：</p>
+<pre><code class="language-bash highlight"><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/lishuo_tong/xiagnmu_list/askpilot/lishuo_xiangmu4&quot;</span>
+./tools/sync-manifest.sh
+</code></pre>
+<p>脚本读取 <code>manifest.canonical.json</code>，校验 Bundle ID、appid、Payment/Share、<code>appleiap</code>、图标与合规字段，把 <code>versionCode</code> 加一并同步到 <code>manifest.canonical.json</code> 和 <code>manifest.json</code>。<code>./tools/sync-manifest.sh --no-bump</code> 不递增，但仍会重写这两个文件；只读预检用第 11.2 节的 <code>check</code>。不能用 MerryCard 或 TonePurge 目录下的旧脚本代替本工程脚本。</p>
+<p>如果 HBuilderX 仍显示旧版本，先重新打开/刷新 manifest 再打包。此前生成的 version 103 调试 IPA 已确认包含 Apple IAP 原生通道；这不是 TestFlight 已上传的构建号。</p>
+<h2 id="preflight">7. 打包前核对原生模块与资源</h2>
+<p>当前 <code>lishuo_xiangmu4/manifest.json</code>：</p>
+<ul>
+<li><code>Payment</code> 模块已声明，<code>sdkConfigs.payment.appleiap</code> 已配置。</li>
+<li><code>Share</code> 模块已声明，对应 <code>pages/conclusion/conclusion.vue</code> 中的 <code>uni.shareWithSystem</code>。初次检查时漏了 Share，现已补入 manifest。</li>
+<li>当前工程没有 <code>uni.createPushMessage</code> 或 <code>plus.push</code> 调用，因此现有代码不需要 Push 模块。本目录也没有本地提醒实现；若要保留产品需求里的提醒功能，需要补回代码并启用 Push。</li>
+<li>没有相机/相册调用，因此不需要 Camera / Gallery 模块。</li>
+<li><code>uniStatistics.enable=false</code>、<code>ITSAppUsesNonExemptEncryption=false</code>、<code>idfa=false</code>，图标有 1024×1024 App Store 图标及 manifest 声明的 iPhone 尺寸。</li>
+<li>每次生成新 IPA 前运行 <code>./tools/sync-manifest.sh</code> 递增 <code>versionCode</code>；正式上传前核对 App Store Connect 已用版本。</li>
+</ul>
+<p>HBuilderX 的 manifest 可视化编辑器可能会覆盖不认识的字段。修改模块后，以 <code>manifest.json</code> 为准；不要在核对后再通过可视化编辑器保存旧配置。基座打出后仍需在登记的 iPhone 上安装并验证启动、分享、IAP 产品加载和恢复购买。</p>
+<h2 id="backend-status">8. AskPilot 后端状态</h2>
+<p>客户端 API_BASE 已指向 <code>https://ykp.yuchetech.com/askpilot/api</code>。服务器上的 <code>/health</code>、机场搜索和 JFK–LAX 八段简报已实测成功。服务器当前使用 Node 16.20.2 实验性 fetch（系统 glibc 2.17 无法运行 Node 18 二进制）；后续建议升级服务器系统或迁移至支持 Node 18+ 的环境。</p>
+<h2 id="dist-cert">9. 生成团队 Distribution 证书与 Distribution P12</h2>
+<p>2026-12-23 查 App Store Connect API：团队 <code>9TBWWVQQ3L</code> 当时只有 1 张有效的 Apple Development 证书（<code>U4QJK449VP</code>）；原共享分发证书 <code>CHJ7J3HDGP</code> 已被吊销（API 返回 404），TonePurge / NoteScope / MerryCard 的旧 App Store Profile 全部变为 <code>INVALID</code>，旧 <code>TonePurge_Distribution.p12</code> 也不能再用。因此为 AskPilot 新生成了一张团队分发证书；后续其他 App 出新包时，也要用这张新证书重建各自的 App Store Profile。</p>
+<blockquote>
+<p>Apple Developer 的 Create a New Certificate 页面里，<code>Apple Development</code> 可能变灰并显示 <code>Maximum number of certificates generated</code>（开发证书有数量上限）。这不影响发布证书：App Store Profile 用的是分发证书，直接选 <strong>iOS Distribution (App Store Connect and Ad Hoc)</strong>。</p>
+</blockquote>
+<ol>
+<li>生成 Distribution 私钥与 CSR：</li>
+</ol>
+<pre><code class="language-bash highlight"><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/lishuo_tong/cert_list/askpilot&quot;</span>
+openssl<span class="w"> </span>genrsa<span class="w"> </span>-out<span class="w"> </span>askpilot-dist.key<span class="w"> </span><span class="m">2048</span>
+chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>askpilot-dist.key
+openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span>-key<span class="w"> </span>askpilot-dist.key<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-out<span class="w"> </span>askpilot-dist.certSigningRequest<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-subj<span class="w"> </span><span class="s2">&quot;/CN=AskPilot Distribution/OU=9TBWWVQQ3L/O=Xin Tong/C=CN&quot;</span>
+</code></pre>
+<ol start="2">
+<li>
+<p>Certificates → <code>+</code> → <strong>iOS Distribution (App Store Connect and Ad Hoc)</strong> → 上传 <code>askpilot-dist.certSigningRequest</code> → Generate → 下载保存为 <code>askpilot-dist.cer</code>。</p>
+</li>
+<li>
+<p>校验公钥哈希、转 PEM 并导出 P12（旧版算法，HBuilderX 才能识别）：</p>
+</li>
+</ol>
+<pre><code class="language-bash highlight"><span class="nv">CERT_DIR</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/lishuo_tong/cert_list/askpilot&quot;</span>
+
+openssl<span class="w"> </span>x509<span class="w"> </span>-inform<span class="w"> </span>DER<span class="w"> </span>-in<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dist.cer&quot;</span><span class="w"> </span>-pubkey<span class="w"> </span>-noout<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>pkey<span class="w"> </span>-pubin<span class="w"> </span>-outform<span class="w"> </span>DER<span class="w"> </span><span class="p">|</span><span class="w"> </span>shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span>
+openssl<span class="w"> </span>pkey<span class="w"> </span>-in<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dist.key&quot;</span><span class="w"> </span>-pubout<span class="w"> </span>-outform<span class="w"> </span>DER<span class="w"> </span><span class="p">|</span><span class="w"> </span>shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span>
+
+openssl<span class="w"> </span>x509<span class="w"> </span>-inform<span class="w"> </span>DER<span class="w"> </span>-in<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dist.cer&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-out<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dist.pem&quot;</span>
+openssl<span class="w"> </span>pkcs12<span class="w"> </span>-export<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-inkey<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dist.key&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-in<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dist.pem&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-out<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dist.p12&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-keypbe<span class="w"> </span>PBE-SHA1-3DES<span class="w"> </span>-certpbe<span class="w"> </span>PBE-SHA1-3DES<span class="w"> </span>-macalg<span class="w"> </span>sha1
+chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dist.p12&quot;</span>
+</code></pre>
+<p>两行公钥哈希本次均为 <code>cc460f280389b56caece28740d693be436f50adc0a6471b4ebf4664cb3328797</code>。P12 导出密码为本机自设，不写进文档。</p>
+<ol start="4">
+<li>Profiles → <code>+</code> → <strong>App Store Connect</strong> → App ID 选 <code>com.yuchetech.askpilot (AskPilot)</code> → 证书选新生成的 <code>Apple Distribution: Xin Tong (9TBWWVQQ3L)</code> → 名称 <code>AskPilot_AppStore</code> → Generate → 下载保存为 <code>AskPilot_AppStore.mobileprovision</code>。</li>
+</ol>
+<p>本次实测：</p>
+<ul>
+<li>证书：<code>iOS Distribution: Xin Tong (9TBWWVQQ3L)</code>（Apple 后台列表显示 <code>Apple Distribution</code>，codesign Authority 显示 <code>iPhone Distribution</code>），序列号 <code>5A332823A91605ED2D99C857875957BF</code>，SHA-1 <code>D5:1D:88:B1:61:23:A3:31:33:A8:C5:92:C0:99:9B:AD:64:63:E4:54</code>，有效期至 2027-12-23。</li>
+<li>Profile：<code>AskPilot_AppStore</code>，UUID <code>b4311693-3daf-4438-82e0-d15f8cb1465c</code>，App Store Connect API 状态 <code>ACTIVE</code>。</li>
+</ul>
+<h2 id="dist-check">10. 检查 App Store Profile 与 Distribution P12 匹配</h2>
+<pre><code class="language-bash highlight"><span class="nv">CERT_DIR</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/lishuo_tong/cert_list/askpilot&quot;</span>
+security<span class="w"> </span>cms<span class="w"> </span>-D<span class="w"> </span>-i<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/AskPilot_AppStore.mobileprovision&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>&gt;<span class="w"> </span>/tmp/askpilot-appstore.plist
+
+plutil<span class="w"> </span>-extract<span class="w"> </span>Name<span class="w"> </span>raw<span class="w"> </span>-o<span class="w"> </span>-<span class="w"> </span>/tmp/askpilot-appstore.plist
+plutil<span class="w"> </span>-extract<span class="w"> </span>Entitlements.application-identifier<span class="w"> </span>raw<span class="w"> </span>-o<span class="w"> </span>-<span class="w"> </span>/tmp/askpilot-appstore.plist
+plutil<span class="w"> </span>-extract<span class="w"> </span>Entitlements.get-task-allow<span class="w"> </span>raw<span class="w"> </span>-o<span class="w"> </span>-<span class="w"> </span>/tmp/askpilot-appstore.plist
+
+python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;PY&#39;</span>
+<span class="s">import plistlib</span>
+<span class="s">with open(&#39;/tmp/askpilot-appstore.plist&#39;, &#39;rb&#39;) as f:</span>
+<span class="s">    profile = plistlib.load(f)</span>
+<span class="s">with open(&#39;/tmp/askpilot-appstore-cert.der&#39;, &#39;wb&#39;) as f:</span>
+<span class="s">    f.write(profile[&#39;DeveloperCertificates&#39;][0])</span>
+<span class="s">print(&#39;Profile:&#39;, profile.get(&#39;Name&#39;))</span>
+<span class="s">print(&#39;Devices:&#39;, len(profile.get(&#39;ProvisionedDevices&#39;, [])))</span>
+<span class="s">PY</span>
+
+openssl<span class="w"> </span>x509<span class="w"> </span>-inform<span class="w"> </span>DER<span class="w"> </span>-in<span class="w"> </span>/tmp/askpilot-appstore-cert.der<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-dates<span class="w"> </span>-fingerprint<span class="w"> </span>-sha1
+
+<span class="nv">CERT_DIR</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/lishuo_tong/cert_list/askpilot&quot;</span>
+openssl<span class="w"> </span>pkcs12<span class="w"> </span>-legacy<span class="w"> </span>-in<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CERT_DIR</span><span class="s2">/askpilot-dist.p12&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-clcerts<span class="w"> </span>-nokeys<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-subject<span class="w"> </span>-dates<span class="w"> </span>-fingerprint<span class="w"> </span>-sha1
+</code></pre>
+<p>读取 P12 时输入导出时设置的密码。本次实测：<code>AskPilot_AppStore</code>，<code>application-identifier=9TBWWVQQ3L.com.yuchetech.askpilot</code>，<code>get-task-allow=false</code>，<code>ProvisionedDevices=0</code>，<code>beta-reports-active=true</code>；Profile 内嵌证书与 P12 证书的 SHA-1 均为 <code>D5:1D:88:B1:61:23:A3:31:33:A8:C5:92:C0:99:9B:AD:64:63:E4:54</code>。</p>
+<h2 id="debug-base-commands">11. 自定义基座：三条命令与执行时机</h2>
+<p>以下命令可从任意目录执行。工具路径不变，项目路径都指向 AskPilot 的 lishuo_xiangmu4。</p>
+<h3 id="debug-base-init">11.1 工程初始化（每个工程首次配置时运行一次）</h3>
+<p>在 HBuilderX 导入工程后、第一次运行到 iOS 真机前执行。补齐 <code>.hbuilderx/launch.json</code> 的 <code>custom</code> 和 <code>customPlaygroundType: local</code>，不会生成 IPA。</p>
+<pre><code class="language-bash highlight"><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/西柚桃-前后端代码/tools/ios-custom-base&quot;</span><span class="w"> </span>init<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/lishuo_tong/xiagnmu_list/askpilot/lishuo_xiangmu4&quot;</span>
+</code></pre>
+<h3 id="debug-base-check">11.2 云打包前预检（每次生成新 IPA 前）</h3>
+<p>如果要出新 IPA，先按第 6.2 节同步 manifest 并递增版本，再运行只读预检。检查工程配置、API 所需模块（AskPilot 为 Payment / Share）、IAP、隐私文案、统计、图标路径和启动配置。有 FAIL 先修，不要提交云打包；此命令不会递增版本，不验证最终 IPA。</p>
+<pre><code class="language-bash highlight"><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/西柚桃-前后端代码/tools/ios-custom-base&quot;</span><span class="w"> </span>check<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/lishuo_tong/xiagnmu_list/askpilot/lishuo_xiangmu4&quot;</span>
+</code></pre>
+<h3 id="debug-base-install">11.3 安装并启动（调试基座生成后、真机运行前）</h3>
+<p>确认新 <code>unpackage/debug/iOS_debug.ipa</code> 已生成、iPhone 已连接并信任此 Mac，且设备 UDID 已加入 Development Profile。该命令检查调试 IPA 的版本、Bundle ID、Profile 和原生配置，通过后用 devicectl 安装、回读设备构建号，再尝试由 HBuilderX 启动。只跑 <code>check</code> 不会更新手机；此命令不用于 TestFlight IPA。</p>
+<pre><code class="language-bash highlight"><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/西柚桃-前后端代码/tools/ios-custom-base&quot;</span><span class="w"> </span>install<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/lishuo_tong/xiagnmu_list/askpilot/lishuo_xiangmu4&quot;</span><span class="w"> </span>--launch
+</code></pre>
+<h2 id="testflight">12. 打包 TF（TestFlight / App Store）</h2>
+<p>2026-12-23 发布签名已就绪：<code>AskPilot_AppStore.mobileprovision</code>（ASC 状态 <code>ACTIVE</code>）与 <code>askpilot-dist.p12</code>；versionCode 106 的发布 IPA 已用 <code>tools/verify-ipa.sh</code> 实测 27/27 通过。是否已上传以及 App Store Connect 已用哪些构建号，以 AskPilot → TestFlight 实际列表为准。</p>
+<h3 id="tf-profile">12.1 App Store Profile 与 Distribution P12（已完成）</h3>
+<ol>
+<li>Profile <code>AskPilot_AppStore</code>、团队 Distribution 证书与 P12 已按<a href="#dist-cert">第 9 节</a>生成，并按<a href="#dist-check">第 10 节</a>核对匹配。材料都在 <code>~/Desktop/lishuo_tong/cert_list/askpilot/</code>：
+<ul>
+<li>Profile：<code>AskPilot_AppStore.mobileprovision</code></li>
+<li>私钥证书：<code>askpilot-dist.p12</code></li>
+</ul>
+</li>
+<li>不要用同目录里旧的 <code>TonePurge_Distribution.p12</code>：它对应的旧共享分发证书已被吊销。不能复用其他 App 的 Profile，也不能用 <code>askpilot-dev.p12</code> 打发布包。</li>
+<li>若 HBuilderX 报 Profile 与私钥证书不匹配，分别确认文件选对、密码正确、证书匹配及材料未过期。</li>
+</ol>
+<h3 id="tf-manifest">12.2 云打包前同步 manifest 并递增 versionCode</h3>
+<p>先在 App Store Connect 的 AskPilot → TestFlight 查看 1.0.0 已用的构建号。每生成一份新 IPA，运行一次项目自己的同步脚本；如果本地版本落后，先对齐 <code>manifest.canonical.json</code> 的构建号，使同步后的号码高于该版本已上传的构建号。当前 <code>versionCode</code> 为 106（对应 2026-12-23 的发布 IPA），再同步一次会变成 107。命令必须在 AskPilot 的 <code>lishuo_xiangmu4</code> 下执行，不使用 MerryCard 的同步脚本。</p>
+<pre><code class="language-bash highlight"><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/lishuo_tong/xiagnmu_list/askpilot/lishuo_xiangmu4&quot;</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>./tools/sync-manifest.sh<span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/西柚桃-前后端代码/tools/ios-custom-base&quot;</span><span class="w"> </span>check<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">&quot;</span>
+</code></pre>
+<p>确认终端显示新的 versionCode、预检无 FAIL，并在 HBuilderX 的 manifest 或打包窗口看到相同版本号后再打包。<code>--no-bump</code> 仍会同步文件，不能用于解决版本号重复。</p>
+<h3 id="tf-cloud-build">12.3 HBuilderX 云打包（发布包）</h3>
+<ul>
+<li>进入 发行 → 原生 App 云打包，平台选 iOS。Bundle ID 为 <code>com.yuchetech.askpilot</code>，DCloud appid 为 <code>__UNI__8CBDB70</code>。</li>
+<li>Profile 选 <code>AskPilot_AppStore.mobileprovision</code>，私钥证书选 <code>askpilot-dist.p12</code>；密码填这份 P12 的导出密码，不填写 Apple 登录密码。</li>
+<li>不勾选「自定义调试基座」；取消「快速安心打包」（否则 <code>lpkg</code> 不会更新 <code>CFBundleVersion</code>）。按当前 AskPilot 配置，不勾 dSYM 和 IDFA。打包完成后下载这次生成的发布 IPA，不要用 <code>iOS_debug.ipa</code>。</li>
+</ul>
+<h3 id="tf-verify-upload">12.4 打包出 IPA 后：检查 → 上传</h3>
+<p>工程已有 <code>tools/verify-ipa.sh</code>，共 27 项：Bundle ID、版本号与短版本号、出口合规、uni 统计开关与代码残留、IAP 通道注册与原生符号、<code>orderInfo</code> 形态、IAP 流程（<code>getProvider</code> / <code>requestProduct</code> / <code>restoreCompletedTransactions</code> / <code>finishTransaction</code>）、手动关单、3 个产品 ID、3 个线上 URL、AppIcon 120/180/1024、Distribution 签名、Team、App Store Profile 名称/App ID/<code>get-task-allow</code>/<code>beta-reports-active</code>/无设备、构建平台与 arm64。脚本默认读取 <code>lishuo_xiangmu4/manifest.json</code> 比对版本号。2026-12-23 的 versionCode 106 IPA 实测 27/27 全部通过。</p>
+<pre><code class="language-bash highlight"><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/Desktop/lishuo_tong/xiagnmu_list/askpilot/lishuo_xiangmu4&quot;</span>
+./tools/verify-ipa.sh<span class="w"> </span><span class="s2">&quot;/Users/fanzhang/Desktop/__UNI__8CBDB70_1223142109.ipa&quot;</span>
+<span class="c1"># 27 项全部通过才继续；IPA 路径按实际下载文件替换</span>
+
+<span class="c1"># 上传前校验</span>
+xcrun<span class="w"> </span>altool<span class="w"> </span>--validate-app<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-f<span class="w"> </span><span class="s2">&quot;/Users/fanzhang/Desktop/__UNI__8CBDB70_1223142109.ipa&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-t<span class="w"> </span>ios<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--apiKey<span class="w"> </span>YVJ688D384<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--apiIssuer<span class="w"> </span>833a9093-b2c0-46f7-9908-fdaedbbe3786
+
+<span class="c1"># 正式上传</span>
+xcrun<span class="w"> </span>altool<span class="w"> </span>--upload-app<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-f<span class="w"> </span><span class="s2">&quot;/Users/fanzhang/Desktop/__UNI__8CBDB70_1223142109.ipa&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-t<span class="w"> </span>ios<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--apiKey<span class="w"> </span>YVJ688D384<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--apiIssuer<span class="w"> </span>833a9093-b2c0-46f7-9908-fdaedbbe3786
+
+<span class="c1"># 校验看到 Validation succeeded / No errors 后再执行上传</span>
+<span class="c1"># 409 版本号重复：回 sync-manifest.sh 自动 +1（当前 106 → 107）后重新打包</span>
+</code></pre>
+<ul>
+<li>API Key 是团队级 App Store Connect Key（Key ID <code>YVJ688D384</code>，Issuer <code>833a9093-b2c0-46f7-9908-fdaedbbe3786</code>），<code>AuthKey_YVJ688D384.p8</code> 已放在 <code>~/.appstoreconnect/private_keys/</code>，同一团队其他 App 也用它。</li>
+<li>上传后回 App Store Connect → AskPilot → TestFlight，确认构建处理完成，再分配给测试组或选作 App Store 提审构建。遇到 409 且错误明确为构建号重复时，回到第 12.2 节递增并重新打包、校验；不要重复上传同一个 IPA。</li>
+</ul>
+<h2>安全提醒</h2>
+<p><code>.key</code> 和 <code>.p12</code> 是私密签名材料，不要上传到网站、仓库或截图。不要在本文记录 P12 密码或服务器口令。</p>
+<p style="margin-top:28px;padding-top:12px;border-top:1px solid var(--line);font-size:13px"><a href="raw/askpilot-ios-signing.md">查看原始 Markdown</a> · <a href="index.html#askpilot">返回文档索引</a></p></article><footer>AskPilot iOS 签名记录</footer></div></main></div><script defer src="app-docs-navigation-v1.js"></script>
+</body></html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>错误合集检查：iOS 自定义基座与 Apple IAP · APP制作</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--text:#253244;--muted:#6c7788;--line:#e4e9f0;--accent:#009688}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",Arial,sans-serif}.shell{display:flex;min-height:100vh}.side{width:270px;flex:0 0 270px;background:white;border-right:1px solid var(--line);padding:22px 16px}.brand{font-weight:800;color:#111;text-decoration:none}.brand span{color:var(--accent)}.side h3{font-size:12px;color:#85909d;margin:24px 8px 8px}.side a.item{display:block;padding:8px 10px;color:#405061;text-decoration:none;border-radius:8px}.side a.active{background:#e8f7f5;color:#007f72}.main{flex:1;padding:30px 36px 60px;min-width:0}.inner{max-width:980px;margin:auto}.crumb{background:white;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px}.crumb a{color:#007f72;text-decoration:none}.card{background:white;border:1px solid var(--line);border-radius:20px;padding:30px 36px;box-shadow:0 10px 32px #192a460d}h1,h2{color:#007f73}h1{text-align:center;border-bottom:1px solid var(--line);padding-bottom:16px;font-size:25px}h2{margin-top:32px;padding-left:12px;border-left:4px solid #24b7a7;font-size:20px}h3{font-size:17px}a{color:#007f72}code{font:13px ui-monospace,Menlo,monospace;background:#e9eef4;padding:2px 5px;border-radius:4px}pre{background:#17212b;color:#f8f8f2;padding:16px;border-radius:12px;overflow:auto;font:13px/1.6 ui-monospace,Menlo,monospace}.note{background:#f0fbf9;border-left:3px solid #20ad9e;padding:12px 16px}footer{text-align:center;color:#8993a2;font-size:12px;margin-top:18px}@media(max-width:800px){.shell{display:block}.side{width:auto;border-right:0;border-bottom:1px solid var(--line)}.main{padding:16px 12px 40px}.card{padding:20px}}
+</style></head><body><div class="shell"><aside class="side"><a class="brand" href="index.html">APP<span>制作</span></a><h3>检查文档</h3><a class="item" href="notescope-07-postmortem.html">NoteScope 踩坑复盘</a><a class="item" href="askpilot-ios-signing.html">AskPilot 签名与自定义基座</a><a class="item active" href="ios-build-error-checklist.html">错误合集检查</a></aside><main class="main"><div class="inner"><div class="crumb"><a href="index.html">全部项目文档</a> › 错误合集检查</div><article class="card"><h1>错误合集检查：iOS 自定义基座与 Apple IAP</h1><p>适用于 uni-app / HBuilderX 新 App。对照 <a href="notescope-07-postmortem.html">NoteScope 踩坑复盘</a> 和 <a href="askpilot-ios-signing.html">AskPilot 签名指南</a>。</p>
+<h2>1. IAP 与页面错误</h2><h3>Prices could not be loaded from the App Store</h3><p>价格未显示不一定是网络问题。检查控制台 <code>[AskPilot IAP]</code> 日志：缺少 provider 时核对当前基座和 IPA 原生通道；商品缺失时核对 Bundle ID、商品 ID、地区、价格和沙盒状态；商品返回但价格为破折号时检查 <code>price</code>/<code>pricelocal</code>。保留失败/超时日志和时间戳。</p><h3>Restore is unavailable right now</h3><p>恢复异常不等于账号没有购买。检查 <code>appleiap</code> 和 <code>restoreCompletedTransactions</code>，再查错误和沙盒环境。已完成消耗型购买通常不可恢复。</p><h3>finishTransaction failed: channel-error</h3><p>交易关闭失败不能单独说明购买失败，也不能证明 Apple 是否仍保留未关闭交易。保存错误码/信息、purchase 或 restore 来源和时间；不要记录完整收据或交易号。确认权益已到账并测试 Restore；重复投递时发放逻辑必须按交易 ID 幂等。</p><h3>Route map：pts[Math.min(i, pts.length - 1)].level</h3><p>异步简报尚未加载完成时分段数组可能为空。等数据到齐再绘图，并检查空数组、缺坐标和 unknown 等级；纯 JS 修复通常只需重新运行，不需要重打基座。</p><p class="note"><b>AskPilot 实例：</b>旧基座的 Payment.extend 为空，修正 sdkConfigs 层级后 version 103 IPA 确认含 PGPlatbyIAP。IPA 静态检查只证明包注册了 IAP，不证明手机运行该包或 Apple 商品查询成功。</p>
+<h2>2. 原生模块与签名</h2><ul><li><code>uni.requestPayment</code>/<code>appleiap</code>：Payment 和正确层级的 <code>sdkConfigs.payment.appleiap</code>。</li><li><code>uni.shareWithSystem</code>：Share。</li><li>相册/相机、Push、定位、扫码、原生插件：依实际 API 核对模块、权限文案、SDK 和 Profile。</li></ul><p>手工核对 Development Profile 的 App ID、证书、设备和有效期。静态脚本不能替代签名检查或 Apple 后台检查。</p>
+<h2>3. 图标错误与检查</h2><p>manifest 路径必须存在，图片尺寸必须匹配图标槽位。修复源图/映射后需要重新云打包，再安装新 IPA；只同步 JS 不会更新 IPA 图标。macOS 可运行下面的只读检查：</p><pre>PROJECT="/绝对路径/到/App工程"
+python3 - "$PROJECT" &lt;&lt;'PY'
+import json, os, subprocess, sys
+root = os.path.abspath(sys.argv[1])
+with open(os.path.join(root, 'manifest.json'), encoding='utf-8') as f:
+    manifest = json.load(f)
+icons = manifest.get('app-plus', {}).get('distribute', {}).get('icons', {})
+paths = []
+def walk(node):
+    if isinstance(node, dict):
+        for value in node.values(): walk(value)
+    elif isinstance(node, str): paths.append(node)
+walk(icons)
+failed = False
+for rel in paths:
+    path = os.path.join(root, rel)
+    if not os.path.isfile(path):
+        print('FAIL missing:', rel); failed = True; continue
+    p = subprocess.run(['sips', '-g', 'pixelWidth', '-g', 'pixelHeight', path], capture_output=True, text=True)
+    dims = [line.rsplit(':', 1)[-1].strip() for line in p.stdout.splitlines() if 'pixelWidth:' in line or 'pixelHeight:' in line]
+    if p.returncode or len(dims) != 2:
+        print('FAIL unreadable:', rel); failed = True; continue
+    print(('OK   ' if dims[0] == dims[1] else 'CHECK') + ' %s: %sx%s' % (rel, dims[0], dims[1]))
+print('Compare slots: iPhone app@2x 120x120, app@3x 180x180, App Store 1024x1024.')
+sys.exit(1 if failed else 0)
+PY</pre><p>该脚本报告实际像素，不会按映射槽位自动判定。还需逐槽比对，打包后确认 IPA 图标资源已更新。Android/iPad 仅在对应目标构建时验证。</p>
+<h2>4. 新 App 可复用的 shell 检查流程</h2><pre>PROJECT="/绝对路径/到/新App工程"
+TOOL="$HOME/Desktop/西柚桃-前后端代码/tools/ios-custom-base"
+
+# 第一次初始化本工程
+"$TOOL" init "$PROJECT"
+
+# 每次生成新云端 IPA（调试基座或 TF/App Store）前：
+# 先确认本工程专用同步脚本绑定正确 manifest、appid、Bundle ID。
+# 只在该项目确有已审阅的脚本时执行：
+# (cd "$PROJECT" &amp;&amp; ./tools/sync-manifest.sh)
+
+# 云打包前静态只读检查
+"$TOOL" check "$PROJECT"
+
+# 调试基座 IPA 生成后，连接已登记 iPhone 并校验/安装
+"$TOOL" install "$PROJECT" --launch</pre><p>通用工具可复用于新 App，但只做 init/check/install，且覆盖有限。它没有通用 manifest 同步命令。新项目需按自己的 canonical/build manifest、appid、Bundle ID 和模块定制版本脚本。不要在 MerryCard 目录运行它的旧脚本，也不要把 AskPilot 写死 ID 的脚本直接搬过去。</p><p>AskPilot 同步脚本对每个新云包递增 versionCode，包含调试基座与 TF/App Store；MerryCard 第 12.2 节也按每个新云包理解，不限 TF。<code>--no-bump</code> 仍写文件，不是只读检查。</p><h3>AskPilot：每个新 IPA 打包前</h3><pre>cd "$HOME/Desktop/lishuo_tong/xiagnmu_list/askpilot/lishuo_xiangmu4"
+./tools/sync-manifest.sh</pre><h3>MerryCard：每个新 IPA 打包前</h3><pre>cd "$HOME/Desktop/lishuo_tong/xiagnmu_list/merrycard"
+./tools/sync-manifest.sh</pre><p>之后运行 <code>ios-custom-base check</code>，再到 HBuilderX 打包。MerryCard 脚本会写入 <code>lishuo-xiangmu3/manifest.json</code>；AskPilot 脚本也有自己的固定路径和 ID。</p><h3>新 App 不能直接照搬</h3><p>具体差异不止 Bundle ID：AskPilot 和 MerryCard 的 appid、build manifest 写入目标、必需原生模块、隐私权限断言、日志列出的模块都不同。两者共同要求 uniStatistics 关闭、非豁免加密为 false、IAP capability 和 Apple IAP SDK；共同要求 App Store/iPhone 图标路径存在。AskPilot 写到脚本上级的 manifest.json，只强制 Payment/Share；MerryCard 写到 lishuo-xiangmu3/manifest.json，还强制 Camera/Gallery 和三条相机/相册隐私文案。</p><p>两份脚本都假设 canonical manifest 在脚本目录的上一级；从 canonical 读取完整 JSON，只递增 versionCode，然后把整个 canonical JSON 写到 build manifest，并把 canonical 自己写回。新项目目录结构、模块或功能不同，必须相应修改输入/输出路径与断言；仅改 appid 和 Bundle ID 不够。</p><p>新 App 可以复用通用 <code>ios-custom-base check</code>，但它只预检，不递增版本。要自动同步/递增，先为新 App 建自己的 canonical manifest，再复制最接近的脚本并逐项审阅路径、appid、Bundle ID、模块、权限、SDK、图标断言和日志；确认目标就是新 App 后再首次运行。若没有专用脚本，就手动递增 manifest.json 的 versionCode，并确保 canonical/build manifest 一致。不要把 MerryCard 或 AskPilot 脚本原样用于新项目。</p>
+<h2>5. versionCode 规则</h2><p>每次生成新的云端 IPA 都使用新构建号，包括自定义调试基座和 TF/App Store。versionName 可不变，versionCode（iOS CFBundleVersion）递增。只改 JS/Vue 并同步到已安装基座、不生成 IPA 时，不需要因此重打或递增。图标、manifest、模块、SDK、权限等原生内容更改需要新 IPA：同步并递增、云打包、校验、安装。</p>
+<h2 id="quick-checklist">6. 新 App 快速检查清单</h2>
+<ol>
+<li><strong>工程和同步脚本：</strong>确认输入是本 App 的 canonical manifest，输出是 HBuilderX 实际打包用的 manifest；分别核对 DCloud appid、iOS Bundle ID、模块和隐私断言。脚本会覆盖整个目标 manifest。</li>
+<li><strong>基座与版本：</strong>首次用 <code>init</code> 配置本地自定义基座；每个新云包先递增 <code>versionCode</code>，再跑只读 <code>check</code>；仅同步 JS 不递增。</li>
+<li><strong>签名：</strong>核对 Team、App ID、证书与 Profile 匹配且未过期；调试基座用 Development Profile，并确认测试设备已登记；TF/App Store 用发布签名。</li>
+<li><strong>原生能力：</strong>按实际 API 核对 Payment / Share / Camera / Gallery 等模块、SDK 和隐私说明；有 IAP 时检查 <code>app-plus.distribute.sdkConfigs.payment.appleiap</code>。统计和加密声明按项目实际情况核对。</li>
+<li><strong>图标：</strong>检查 manifest 槽位、文件路径与实际像素（App Store 1024，iPhone 主图标 120/180）；只指定自动生成源图不等于已填充各槽位。改图标后重打包并核对成品。</li>
+<li><strong>IPA 与安装：</strong>核对产物时间、Bundle ID、<code>CFBundleVersion</code>、内置模块、图标和 Profile；有 IAP 时核实原生 provider。调试基座用 <code>install --launch</code> 后回读设备版本，确认不是旧包。</li>
+<li><strong>真机回归：</strong>按功能测试商品与本地化价格、购买和权益发放、<code>finishTransaction</code> 和 Restore；记录原生错误码，不记录收据。业务页面另测关键路径，例如 AskPilot 航线图。</li>
+</ol>
+<p><a href="raw/ios-build-error-checklist.md">查看原始 Markdown</a> · <a href="askpilot-ios-signing.html">返回 AskPilot 签名页</a></p></article><footer>APP制作 · 错误合集检查</footer></div></main></div></body></html>
