@@ -1,0 +1,8 @@
+.hero{text-align:left}.logo{width:56px;height:56px;border-radius:14px}
+.badge{display:inline-block;margin-top:10px;background:#E6FFFA;color:#0F766E;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.label{font-size:13px;font-weight:700;color:#6B7280;margin:14px 0 6px}
+.input{background:#F6F7FA;border-radius:12px;padding:13px 14px;font-size:16px}
+.airport{padding:11px 4px;border-bottom:1px solid #F1F2F4;font-size:14px}
+.code{font-weight:800;margin-right:8px}
+.btn-primary{margin-top:20px}.error{color:#B91C1C;margin-top:12px;font-size:14px}
+.center{text-align:center;margin-top:10px}

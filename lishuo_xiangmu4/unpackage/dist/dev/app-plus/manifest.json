@@ -1,0 +1,172 @@
+{
+  "@platforms": [
+    "android",
+    "iPhone",
+    "iPad"
+  ],
+  "id": "__UNI__8CBDB70",
+  "name": "AskPilot",
+  "version": {
+    "name": "1.0.0",
+    "code": 103
+  },
+  "description": "Turbulence forecast and pilot-style flight briefing for nervous flyers.",
+  "developer": {
+    "name": "",
+    "email": "",
+    "url": ""
+  },
+  "permissions": {
+    "Payment": {},
+    "Share": {},
+    "UniNView": {
+      "description": "UniNView原生渲染"
+    }
+  },
+  "plus": {
+    "useragent": {
+      "value": "uni-app",
+      "concatenate": true
+    },
+    "splashscreen": {
+      "target": "id:1",
+      "autoclose": true,
+      "waiting": true,
+      "delay": 0
+    },
+    "popGesture": "close",
+    "launchwebview": {
+      "id": "1",
+      "kernel": "WKWebview"
+    },
+    "compilerVersion": 3,
+    "usingComponents": true,
+    "nvueStyleCompiler": "uni-app",
+    "distribute": {
+      "icons": {
+        "android": {
+          "hdpi": "static/icons/android-hdpi-72.png",
+          "xhdpi": "static/icons/android-xhdpi-96.png",
+          "xxhdpi": "static/icons/android-xxhdpi-144.png",
+          "xxxhdpi": "static/icons/android-xxxhdpi-192.png"
+        },
+        "ios": {
+          "appstore": "static/icon-1024.png",
+          "iphone": {
+            "app@2x": "static/icons/iphone-app-120.png",
+            "app@3x": "static/icons/iphone-app-180.png",
+            "notification@2x": "static/icons/iphone-notification-40.png",
+            "notification@3x": "static/icons/iphone-notification-60.png",
+            "settings@2x": "static/icons/iphone-settings-58.png",
+            "settings@3x": "static/icons/iphone-settings-87.png",
+            "spotlight@2x": "static/icons/iphone-spotlight-80.png",
+            "spotlight@3x": "static/icons/iphone-spotlight-120.png"
+          }
+        }
+      },
+      "apple": {
+        "bundleIdentifier": "com.yuchetech.askpilot",
+        "idfa": false,
+        "dSYMs": false,
+        "capabilities": {
+          "inAppPurchase": true
+        },
+        "infoPlist": {
+          "ITSAppUsesNonExemptEncryption": false
+        },
+        "privacyDescription": {}
+      },
+      "plugins": {
+        "payment": {
+          "appleiap": {}
+        },
+        "audio": {
+          "mp3": {
+            "description": "Android平台录音支持MP3格式文件"
+          }
+        }
+      }
+    },
+    "statusbar": {
+      "immersed": "supportedDevice",
+      "style": "light",
+      "background": "#0B1324"
+    },
+    "uniStatistics": {
+      "enable": false
+    },
+    "allowsInlineMediaPlayback": true,
+    "safearea": {
+      "background": "#ffffff",
+      "bottom": {
+        "offset": "auto"
+      }
+    },
+    "uni-app": {
+      "control": "uni-v3",
+      "vueVersion": "3",
+      "compilerVersion": "5.38",
+      "nvueCompiler": "uni-app",
+      "renderer": "auto",
+      "nvue": {
+        "flex-direction": "column"
+      },
+      "nvueLaunchMode": "normal",
+      "webView": {
+        "minUserAgentVersion": "49.0"
+      }
+    },
+    "tabBar": {
+      "position": "bottom",
+      "color": "#8a8a93",
+      "selectedColor": "#0B1324",
+      "borderStyle": "rgba(255,255,255,0.4)",
+      "blurEffect": "none",
+      "fontSize": "10px",
+      "iconWidth": "24px",
+      "spacing": "3px",
+      "height": "50px",
+      "list": [
+        {
+          "pagePath": "pages/home/home",
+          "text": "Check Flight"
+        },
+        {
+          "pagePath": "pages/trips/trips",
+          "text": "My Trips"
+        },
+        {
+          "pagePath": "pages/knowledge/knowledge",
+          "text": "Guide"
+        },
+        {
+          "pagePath": "pages/settings/settings",
+          "text": "Settings"
+        }
+      ],
+      "backgroundColor": "#ffffff",
+      "selectedIndex": 0,
+      "shown": true,
+      "child": [
+        "lauchwebview"
+      ],
+      "selected": 0
+    }
+  },
+  "app-harmony": {
+    "useragent": {
+      "value": "uni-app",
+      "concatenate": true
+    },
+    "uniStatistics": {
+      "enable": false
+    },
+    "safearea": {
+      "background": "#ffffff",
+      "bottom": {
+        "offset": "auto"
+      }
+    }
+  },
+  "launch_path": "__uniappview.html"
+}
